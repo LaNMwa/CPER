@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: #f4f7f9;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #edf2f6;
+  --ink: #111c2d;
+  --muted: #4c5d73;
+  --line: #d6e0ea;
+  --accent: #076e60;
+  --accent-hover: #05584c;
+  --accent-soft: #dff4ef;
+  --warn-bg: #fff8eb;
+  --warn-ink: #8a5300;
+  --warn-border: #e5a93c;
+  --err-bg: #fef1f2;
+  --err-ink: #9f1d2c;
+  --err-border: #e87c88;
+  --ok-bg: #e7f7ef;
+  --ok-ink: #0a5c36;
+  --code-bg: #131d2b;
+  --code-ink: #e4eef8;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1520;
+  --bg-elevated: #152030;
+  --bg-subtle: #1c2a3e;
+  --ink: #e6eef8;
+  --muted: #9db0c6;
+  --line: #29394f;
+  --accent: #4ad4b8;
+  --accent-hover: #6ee0c9;
+  --accent-soft: #183836;
+  --warn-bg: #2e2412;
+  --warn-ink: #f8ca72;
+  --warn-border: #966a18;
+  --err-bg: #32181d;
+  --err-ink: #fca5af;
+  --err-border: #993341;
+  --ok-bg: #132f25;
+  --ok-ink: #6ee7b7;
+  --code-bg: #0b111a;
+  --code-ink: #e4eef8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cper-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.cper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cper-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.cper-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cper-btn-primary {
+  background: #076e60;
+  border-color: #076e60;
+  color: #ffffff;
+  font-weight: 650;
+}
+
+.cper-btn-primary:hover:not(:disabled) {
+  background: #05584c;
+  border-color: #05584c;
+  color: #ffffff;
+}
+
+.cper-btn-danger {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err-ink);
+  font-weight: 600;
+}
+
+.cper-input {
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.cper-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cper-tag-subtle {
+  background: var(--bg-subtle);
+  color: var(--muted);
+}
+
+.cper-notice {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.cper-notice-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-left-color: var(--warn-border);
+  color: var(--warn-ink);
+}
+
+.cper-notice-err {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  border-left-color: var(--err-border);
+  color: var(--err-ink);
+}
+
+.cper-notice-ok {
+  background: var(--ok-bg);
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  color: var(--ok-ink);
+}
+
+.cper-codebox {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-preview h2,
+.md-preview h3,
+.md-preview h4 {
+  margin: 12px 0 6px;
+  font-weight: 700;
+}
+.md-preview p {
+  margin: 6px 0;
+}
+.md-preview ul {
+  margin: 6px 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.md-preview code {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.md-preview .md-code {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.md-preview .md-code code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
