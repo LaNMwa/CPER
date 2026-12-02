@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "test": "catalog search/reset",
+      "result": "PASS"
+    },
+    {
+      "test": "official collections counts",
+      "result": "PASS"
+    },
+    {
+      "test": "workspace persistence/favorite/note",
+      "result": "PASS"
+    },
+    {
+      "test": "manual output comparison",
+      "result": "PASS"
+    },
+    {
+      "test": "exam index and variant",
+      "result": "PASS"
+    },
+    {
+      "test": "contest persisted draft and finish",
+      "result": "PASS"
+    },
+    {
+      "test": "dashboard real local metrics",
+      "result": "PASS"
+    },
+    {
+      "test": "uHunt failure handling (network deliberately aborted)",
+      "result": "PASS"
+    },
+    {
+      "test": "exact verdict UI (fixture API, not live UVa)",
+      "result": "PASS"
+    },
+    {
+      "test": "theme/mobile layout",
+      "result": "PASS"
+    }
+  ],
+  "page_errors": [],
+  "environment": "Chromium about:blank; inlined real assets; test-double storage; no deployed-origin reload test"
+}

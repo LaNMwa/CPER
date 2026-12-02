@@ -1,0 +1,1 @@
+2026-12-01: Chromium 144 + Playwright direct navigation to localhost blocked: net::ERR_BLOCKED_BY_ADMINISTRATOR. Browser-to-local-HTTP end-to-end not verified. Python HTTP integration test exercises the same actual local backend from status through submission/polling/disconnect. Existing browser tests use injected actual assets and a storage test double.

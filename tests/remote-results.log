@@ -1,0 +1,13 @@
+test_credentials_rejected (__main__.TestRemote.test_credentials_rejected) ... ok
+test_http_origin_csrf (__main__.TestRemote.test_http_origin_csrf) ... ok
+test_isolation_and_disconnect (__main__.TestRemote.test_isolation_and_disconnect) ... ok
+test_lifecycle (__main__.TestRemote.test_lifecycle) ... ok
+test_production_disabled (__main__.TestRemote.test_production_disabled) ... ok
+test_rate_and_input (__main__.TestRemote.test_rate_and_input) ... ok
+test_session_expiry (__main__.TestRemote.test_session_expiry) ... ok
+test_unlinked (__main__.TestRemote.test_unlinked) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.514s
+
+OK
