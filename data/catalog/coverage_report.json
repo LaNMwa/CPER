@@ -1,0 +1,183 @@
+{
+  "catalog_version": "0.3.0",
+  "generated_at": "2026-12-02T16:30:00+08:00",
+  "years_covered": "2010–2026",
+  "held_exams_total": 64,
+  "complete_exams_count": 64,
+  "partial_or_missing_exams_count": 0,
+  "cancelled_exams": [
+    {
+      "date": "2021-05-25",
+      "reason": "因肺炎疫情停辦"
+    }
+  ],
+  "exam_items_total": 444,
+  "canonical_problems_total": 426,
+  "exact_uva_problems_count": 413,
+  "variant_problems_count": 13,
+  "special_judge_problems_count": 7,
+  "cpe56_verified": {
+    "total": 56,
+    "categories": 14,
+    "per_category": 4
+  },
+  "cpe49_verified": {
+    "total": 49,
+    "categories": 9
+  },
+  "draft_learning_content_count": 19,
+  "reviewed_learning_content_count": 0,
+  "typo_normalized_mappings": [
+    {
+      "exam_date": "2022-03-22",
+      "position": 4,
+      "uva_number": 11360,
+      "cpe_listed_title": "Having Fun with Matrices",
+      "uva_official_title": "Have Fun with Matrices",
+      "reason": "typo_normalized(0.90)"
+    },
+    {
+      "exam_date": "2015-03-24",
+      "position": 3,
+      "uva_number": 409,
+      "cpe_listed_title": "Exeuses, Excuses!",
+      "uva_official_title": "Excuses, Excuses!",
+      "reason": "typo_normalized(0.93)"
+    },
+    {
+      "exam_date": "2014-12-23",
+      "position": 2,
+      "uva_number": 11054,
+      "cpe_listed_title": "Wine trading in Gergovig",
+      "uva_official_title": "Wine trading in Gergovia",
+      "reason": "typo_normalized(0.95)"
+    },
+    {
+      "exam_date": "2014-12-23",
+      "position": 6,
+      "uva_number": 798,
+      "cpe_listed_title": "Title Puzzle",
+      "uva_official_title": "Tile Puzzle",
+      "reason": "typo_normalized(0.95)"
+    }
+  ],
+  "variant_exclusions": [
+    {
+      "id": "cpe:2026-10-06:3",
+      "exam_date": "2026-10-06",
+      "position": 3,
+      "listed_uva_number": 10935,
+      "cpe_listed_title": "Even Parity",
+      "uva_number_official_title": "Throwing cards away I",
+      "reason": "title_diverged(0.29)"
+    },
+    {
+      "id": "cpe:2026-10-06:4",
+      "exam_date": "2026-10-06",
+      "position": 4,
+      "listed_uva_number": 10665,
+      "cpe_listed_title": "Highways",
+      "uva_number_official_title": "Diatribe against Pigeonholes",
+      "reason": "title_diverged(0.24)"
+    },
+    {
+      "id": "cpe:2026-10-06:6",
+      "exam_date": "2026-10-06",
+      "position": 6,
+      "listed_uva_number": 10436,
+      "cpe_listed_title": "Dog and Gopher",
+      "uva_number_official_title": "Cheapest way",
+      "reason": "title_diverged(0.17)"
+    },
+    {
+      "id": "cpe:2026-05-26:7",
+      "exam_date": "2026-05-26",
+      "position": 7,
+      "listed_uva_number": 11481,
+      "cpe_listed_title": "Square Sums",
+      "uva_number_official_title": "Arrange the Numbers",
+      "reason": "title_diverged(0.44)"
+    },
+    {
+      "id": "cpe:2025-12-09:5",
+      "exam_date": "2025-12-09",
+      "position": 5,
+      "listed_uva_number": 10405,
+      "cpe_listed_title": "Jolly Jumpers",
+      "uva_number_official_title": "Longest Common Subsequence",
+      "reason": "title_diverged(0.17)"
+    },
+    {
+      "id": "cpe:2025-05-20:6",
+      "exam_date": "2025-05-20",
+      "position": 6,
+      "listed_uva_number": 10740,
+      "cpe_listed_title": "First Love!!!",
+      "uva_number_official_title": "Not the Best",
+      "reason": "title_diverged(0.21)"
+    },
+    {
+      "id": "cpe:2022-12-13:3",
+      "exam_date": "2022-12-13",
+      "position": 3,
+      "listed_uva_number": 10903,
+      "cpe_listed_title": "Playing War",
+      "uva_number_official_title": "Rock-Paper-Scissors Tournament",
+      "reason": "title_diverged(0.27)"
+    },
+    {
+      "id": "cpe:2022-12-13:7",
+      "exam_date": "2022-12-13",
+      "position": 7,
+      "listed_uva_number": 10635,
+      "cpe_listed_title": "The Art Gallery",
+      "uva_number_official_title": "Prince and Princess",
+      "reason": "title_diverged(0.27)"
+    },
+    {
+      "id": "cpe:2022-10-18:2",
+      "exam_date": "2022-10-18",
+      "position": 2,
+      "listed_uva_number": 11219,
+      "cpe_listed_title": "Basic wall maze",
+      "uva_number_official_title": "How old are you?",
+      "reason": "title_diverged(0.16)"
+    },
+    {
+      "id": "cpe:2022-05-24:2",
+      "exam_date": "2022-05-24",
+      "position": 2,
+      "listed_uva_number": 11000,
+      "cpe_listed_title": "The Four in One Stadium",
+      "uva_number_official_title": "Bee",
+      "reason": "title_diverged(0.18)"
+    },
+    {
+      "id": "cpe:2022-05-24:7",
+      "exam_date": "2022-05-24",
+      "position": 7,
+      "listed_uva_number": 1101,
+      "cpe_listed_title": "addmul",
+      "uva_number_official_title": "To Add or to Multiply",
+      "reason": "title_diverged(0.52)"
+    },
+    {
+      "id": "cpe:2016-03-22:1",
+      "exam_date": "2016-03-22",
+      "position": 1,
+      "listed_uva_number": 11764,
+      "cpe_listed_title": "Cricket Field",
+      "uva_number_official_title": "Jumping Mario",
+      "reason": "title_diverged(0.17)"
+    },
+    {
+      "id": "cpe:2014-05-27:7",
+      "exam_date": "2014-05-27",
+      "position": 7,
+      "listed_uva_number": 1101,
+      "cpe_listed_title": "addmul",
+      "uva_number_official_title": "To Add or to Multiply",
+      "reason": "title_diverged(0.52)"
+    }
+  ]
+}

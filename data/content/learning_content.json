@@ -1,0 +1,579 @@
+{
+  "version": "0.3.0",
+  "updated_at": "2026-12-02T17:00:00+08:00",
+  "items": {
+    "uva:100": {
+      "problem_id": "uva:100",
+      "locale": "zh-TW",
+      "summary": "給定多組正整數區間端點 i 與 j（讀至 EOF），對區間內每個整數依奇數變 3n+1、偶數除以 2 的規則反覆計算直到 1，輸出原始輸入順序的 i、j 以及區間內最長的數列長度（含起點與終點 1）。",
+      "io_spec": "每行兩個正整數 i, j（可能 i > j）；每組輸出一行「i j max_cycle_length」。",
+      "hints": [
+        "輸出時必須保留輸入原本的 i 與 j 順序，不能直接把交換後的 lo, hi 印出。",
+        "計算過程中 3n+1 可能超過 32-bit int 範圍，迭代變數建議宣告為 long long。"
+      ],
+      "solution": "每次讀取 i, j 後令 lo = min(i, j), hi = max(i, j)，枚舉 n = lo..hi 以 long long 模擬 Collatz 序列計算步數，取最大值後依「i j best」輸出。",
+      "complexity": "時間 O(|i - j| × 平均序列長度)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "uva-catalog",
+        "cpe-environment"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "1 3\n10 5\n",
+          "expected_output": "1 3 8\n10 5 20\n"
+        }
+      ]
+    },
+    "uva:272": {
+      "problem_id": "uva:272",
+      "locale": "zh-TW",
+      "summary": "讀取多行英文文章直到 EOF，將文中成對出現的雙引號（\"）依奇偶順序交替替換為開引號 ``（兩個反引號）與閉引號 ''（兩個單引號），其餘字元與換行原樣輸出。",
+      "io_spec": "輸入為任意多行文字至 EOF；輸出轉換引號後的完整文字，保留所有空白與換行。",
+      "hints": [
+        "跨行之間引號的開闔狀態必須延續，不能在每行開頭重置布林變數。",
+        "使用 cin.get(ch) 或 getline 逐字元處理最不易遺漏空白與空行。"
+      ],
+      "solution": "維護一個布林變數 openQuote = true，逐字讀取到 EOF；遇到 '\"' 時若 openQuote 為真則印出 \"``\"，否則印出 \"''\" 並將 openQuote 取反；其他字元直接印出。",
+      "complexity": "時間 O(總字元數)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "He said \"Hello\"\nand \"Bye\".\n",
+          "expected_output": "He said ``Hello''\nand ``Bye''.\n"
+        }
+      ]
+    },
+    "uva:12289": {
+      "problem_id": "uva:12289",
+      "locale": "zh-TW",
+      "summary": "給定 T 個小寫英文單字，每個單字代表英文數字 1（one）、2（two）或 3（three），且每個單字至多只有一個字母拼錯（長度必定正確），請判斷並輸出對應的阿拉伯數字。",
+      "io_spec": "第一行為整數 T，接下來 T 行每行一個小寫字串；每筆輸出一行 1、2 或 3。",
+      "hints": [
+        "three 的長度為 5，而 one 與 two 的長度皆為 3，可先用字串長度直接分出 3。",
+        "長度為 3 時，與 \"one\" 逐位置比對，只要至少有 2 個位置字母相同即為 1，否則為 2。"
+      ],
+      "solution": "若 s.size() == 5 直接輸出 3；否則計算 (s[0]=='o') + (s[1]=='n') + (s[2]=='e')，若 >= 2 輸出 1，否則輸出 2。",
+      "complexity": "每筆時間 O(1)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "3\none\ntxo\nthrxe\n",
+          "expected_output": "1\n2\n3\n"
+        }
+      ]
+    },
+    "uva:11650": {
+      "problem_id": "uva:11650",
+      "locale": "zh-TW",
+      "summary": "傳統 12 小時制指針時鐘在鏡子中的左右反射影像顯示為 HH:MM（01:00 至 12:59），求實際的 12 小時制時間 HH:MM（兩位數補零）。",
+      "io_spec": "第一行為筆數 T，接下來 T 行每行格式為 HH:MM；每筆輸出實際時間 HH:MM。",
+      "hints": [
+        "鏡像時間與實際時間相加必定湊滿整圈 12 小時（720 分鐘）。",
+        "將 12 點先視為 0 點換算成分鐘數 m = (H % 12) * 60 + M，實際分鐘數即為 (720 - m) % 720；轉回小時若為 0 則顯示 12。"
+      ],
+      "solution": "讀入 H 與 M，令 m = (H % 12) * 60 + M，realM = (720 - m) % 720。實際小時 rh = realM / 60（若 rh == 0 改為 12），實際分鐘 rm = realM % 60，以兩位補零格式輸出。",
+      "complexity": "每筆時間 O(1)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "3\n12:00\n03:30\n11:55\n",
+          "expected_output": "12:00\n08:30\n12:05\n"
+        }
+      ]
+    },
+    "uva:12468": {
+      "problem_id": "uva:12468",
+      "locale": "zh-TW",
+      "summary": "電視共有 0 到 99 共 100 個循環頻道（99 往上變 0，0 往下變 99）。給定目前頻道 a 與目標頻道 b（以 -1 -1 結束），求最少需要按幾次上下鍵才能切換到目標頻道。",
+      "io_spec": "每行兩個整數 a, b（0 <= a, b <= 99），讀到 -1 -1 停止；每筆輸出一行最少按鍵次數。",
+      "hints": [
+        "只有順向與逆向跨越 0/99 邊界兩種走法。",
+        "直接計算 d = abs(a - b)，答案為 min(d, 100 - d)。"
+      ],
+      "solution": "迴圈讀取 a, b，若 a == -1 && b == -1 結束；否則計算 d = abs(a - b) 並輸出 min(d, 100 - d)。",
+      "complexity": "每筆時間 O(1)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2 98\n15 40\n-1 -1\n",
+          "expected_output": "4\n25\n"
+        }
+      ]
+    },
+    "uva:10035": {
+      "problem_id": "uva:10035",
+      "locale": "zh-TW",
+      "summary": "給定多組非負整數 a, b（以 0 0 結束），計算直式十進位加法由個位數往高位相加時，總共發生幾次進位（carry），並依規定單複數英文格式輸出。",
+      "io_spec": "每行兩個小於 10 位數的非負整數，0 0 結束；輸出 No carry operation. / 1 carry operation. / N carry operations.。",
+      "hints": [
+        "高位的進位會受到低位已產生的 carry 影響（例如 99 + 1 會連續進位兩次）。",
+        "特別檢查輸出單複數：0 次與 1 次是 operation（單數），2 次以上才是 operations（複數）。"
+      ],
+      "solution": "當 a > 0 || b > 0 時，計算 sum = (a % 10) + (b % 10) + carry；若 sum >= 10 則 carry = 1 且累計次數加一，否則 carry = 0；接著 a /= 10, b /= 10。最後依累計次數套用對應句型。",
+      "complexity": "每筆時間 O(位數)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "12 34\n19 1\n99 1\n0 0\n",
+          "expected_output": "No carry operation.\n1 carry operation.\n2 carry operations.\n"
+        }
+      ]
+    },
+    "uva:10699": {
+      "problem_id": "uva:10699",
+      "locale": "zh-TW",
+      "summary": "給定正整數 n（n <= 1,000,000，以 0 結束），統計 n 共有幾個「相異質因數」，並以「n : count」格式輸出。",
+      "io_spec": "每行一個正整數 n，遇到 0 結束；每筆輸出「n : 相異質因數個數」。",
+      "hints": [
+        "同一個質因數若重複整除多次（如 12 = 2^2 * 3），只計為 1 個相異質因數。",
+        "迴圈只測到 d * d <= temp，迴圈結束後若 temp > 1 記得再加 1。"
+      ],
+      "solution": "保留原始 n 供輸出，複製 temp = n，從 d = 2 試除至 d * d <= temp；一旦整除則 count++ 並把所有 d 除盡；最後若 temp > 1 則 count++。",
+      "complexity": "每筆時間 O(sqrt(n))，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "12\n97\n210\n0\n",
+          "expected_output": "12 : 2\n97 : 1\n210 : 4\n"
+        }
+      ]
+    },
+    "uva:948": {
+      "problem_id": "uva:948",
+      "locale": "zh-TW",
+      "summary": "將給定的正整數 N 表示為不允許連續兩個 1 的費氏基底（Fibonaccimal Base，位權依序為 1, 2, 3, 5, 8, ...），並輸出「N = 二進位字串 (fib)」。",
+      "io_spec": "第一行為筆數 T，接下來 T 行每行一個小於 100,000,000 的正整數 N；輸出對應費氏基底表示。",
+      "hints": [
+        "費氏位權從 F = [1, 2, 3, 5, 8, ...] 開始（注意不要放兩個 1）。",
+        "根據 Zeckendorf 定理，由大到小遇到 f <= rem 就取 1 並扣掉 f，自然不會取到相鄰兩項。"
+      ],
+      "solution": "預先建立小於等於 10^8 的費氏陣列（1, 2, 3, 5, ...）。對每個 N，從最大項往下掃描：找到第一個 <= N 的項開始啟動輸出旗標，若當前項 <= N 印 '1' 並扣除，否則已啟動時印 '0'。",
+      "complexity": "預處理 O(40)，每筆查詢 O(40)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2\n10\n1\n",
+          "expected_output": "10 = 10010 (fib)\n1 = 1 (fib)\n"
+        }
+      ]
+    },
+    "uva:10189": {
+      "problem_id": "uva:10189",
+      "locale": "zh-TW",
+      "summary": "給定多組 n × m 的踩地雷盤面（'*' 表地雷、'.' 表空格，0 0 結束），將每個 '.' 替換為其周圍八格內的地雷數量。相鄰兩組輸出之間須隔一個空行。",
+      "io_spec": "每組首行為 n m（0 0 結束），接著 n 行長度 m 字串；每組印出 Field #x: 與結果矩陣，組與組之間一空行。",
+      "hints": [
+        "最後一組輸出後面「不能」多印空行，否則會得到 Presentation Error / Wrong Answer。",
+        "以雙重迴圈搭配八方向偏移陣列統計鄰格 '*' 的個數。"
+      ],
+      "solution": "設定 tc = 1，從第二組起先印一個 '\\n' 再印 \"Field #\" << tc++ << \":\\n\"。對每格若為 '*' 原樣輸出，否則枚舉 dr = -1..1, dc = -1..1 統計合法鄰格中的 '*' 數並轉字元印出。",
+      "complexity": "每組時間 O(n × m)，空間 O(n × m)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2 3\n*..\n..*\n1 2\n..\n0 0\n",
+          "expected_output": "Field #1:\n*21\n12*\n\nField #2:\n00\n"
+        }
+      ]
+    },
+    "uva:10018": {
+      "problem_id": "uva:10018",
+      "locale": "zh-TW",
+      "summary": "對給定正整數 P，先將其十進位反轉後與原數相加，若結果還不是迴文數則重複「反轉相加」直到成為迴文數，輸出相加次數與最終迴文數。",
+      "io_spec": "第一行為筆數 N，接下來 N 行每行一個正整數 P；每筆輸出一行「相加次數 最終迴文數」。",
+      "hints": [
+        "根據題目定義至少要先做 1 次反轉相加（即使初始輸入本身已是迴文數，也需依題意至少迭代一次；一般測資皆需 >=1 次）。",
+        "相加結果可能超過 2^31 - 1（題目保證不超過 4,294,967,295），請使用 long long 儲存。"
+      ],
+      "solution": "撰寫 rev(x) 反轉十進位數字。讀入 x 後進入 do-while 迴圈：x += rev(x); steps++; 直到 x == rev(x) 為止，輸出 steps 與 x。",
+      "complexity": "每筆時間 O(迭代次數 × 位數)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2\n19\n57\n",
+          "expected_output": "2 121\n2 363\n"
+        }
+      ]
+    },
+    "uva:1225": {
+      "problem_id": "uva:1225",
+      "locale": "zh-TW",
+      "summary": "將 1 到 N 的所有正整數依序串接寫出（例如 123456789101112...），統計阿拉伯數字 0 到 9 各自出現的總次數。",
+      "io_spec": "第一行為筆數 T，接下來 T 行每行一個正整數 N（N < 10,000）；每筆輸出一行以空白分隔的 10 個整數（0..9 次數）。",
+      "hints": [
+        "因為 N < 10,000 非常小，直接對 1..N 逐一拆位統計即可在毫秒內完成。",
+        "注意每行 10 個數字之間以單一空白分隔，行尾不要多印額外空白。"
+      ],
+      "solution": "每筆開 cnt[10] = {0}，對 x = 1..N 不斷做 cnt[x % 10]++, x /= 10；最後輸出 cnt[0] 到 cnt[9]。",
+      "complexity": "每筆時間 O(N log10 N)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2\n5\n12\n",
+          "expected_output": "0 1 1 1 1 1 0 0 0 0\n1 5 2 1 1 1 1 1 1 1\n"
+        }
+      ]
+    },
+    "uva:913": {
+      "problem_id": "uva:913",
+      "locale": "zh-TW",
+      "summary": "奇數按每行 1 個、3 個、5 個、7 個……排列成金字塔（第 1 行：1；第 2 行：3 5 7；第 3 行：9 11 13 15 17）。給定某行的奇數個數 N（N 為奇數），求該行最後三個數字的總和。",
+      "io_spec": "每行一個奇數 N（1 < N < 10^9，讀至 EOF）；每筆輸出一行該列最後三個奇數之和。",
+      "hints": [
+        "元素個數為 N 的那一行是第 k = (N + 1) / 2 行，從第 1 行到第 k 行總共有 k^2 個奇數。",
+        "第 M 個奇數的值為 2M - 1（其中 M = k^2），最後三個數之和即為 3 * last - 6；因 N 達 10^9，必須使用 long long / unsigned long long。"
+      ],
+      "solution": "令 k = (N + 1) / 2（long long），該行最後一個奇數是第 m = k * k 個奇數，其值 last = 2 * m - 1，輸出 3 * last - 6。",
+      "complexity": "每筆時間 O(1)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "3\n5\n",
+          "expected_output": "15\n45\n"
+        }
+      ]
+    },
+    "uva:530": {
+      "problem_id": "uva:530",
+      "locale": "zh-TW",
+      "summary": "給定多組非負整數 n 與 k（以 0 0 結束），求從 n 個相異元素中取出 k 個的組合數 C(n, k)（題目保證結果在 32-bit 無號整數範圍內）。",
+      "io_spec": "每行兩個整數 n, k（n >= 1, 0 <= k <= n），遇到 0 0 結束；每筆輸出一行 C(n, k)。",
+      "hints": [
+        "若 k > n - k（例如 C(100000, 99999)），先替換 k = n - k 才能避免超時。",
+        "不可先算分子階乘再除分母（必溢位），應以 long long 由 i = 1..k 逐步計算 ans = ans * (n - k + i) / i。"
+      ],
+      "solution": "讀取 n, k（0 0 結束），令 k = min(k, n - k)，ans = 1（long long）。迴圈 i = 1..k 執行 ans = ans * (n - k + i) / i，輸出 ans。",
+      "complexity": "每筆時間 O(min(k, n - k))，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "5 2\n100 98\n0 0\n",
+          "expected_output": "10\n4950\n"
+        }
+      ]
+    },
+    "uva:10327": {
+      "problem_id": "uva:10327",
+      "locale": "zh-TW",
+      "summary": "每次操作只能交換相鄰兩個數字，給定多組長度為 N 的整數序列（讀至 EOF），求將序列由小排到大所需的最少相鄰交換次數。",
+      "io_spec": "每組先給整數 N，接著 N 個整數（讀至 EOF）；每筆輸出「Minimum exchange operations : X」（注意冒號前後皆有空白）。",
+      "hints": [
+        "相鄰交換排序的最少次數等於所有滿足 i < j 且 a[i] > a[j] 的逆序數對個數。",
+        "特別注意輸出字串中 `operations : ` 的冒號前面有一個空白！"
+      ],
+      "solution": "讀入 N 個數存入陣列，以雙層迴圈 i = 0..N-1, j = i+1..N-1 統計 a[i] > a[j] 的次數 cnt，輸出 \"Minimum exchange operations : \" << cnt。",
+      "complexity": "每筆時間 O(N^2)，空間 O(N)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "4\n4 3 2 1\n3\n1 3 2\n",
+          "expected_output": "Minimum exchange operations : 6\nMinimum exchange operations : 1\n"
+        }
+      ]
+    },
+    "uva:12820": {
+      "problem_id": "uva:12820",
+      "locale": "zh-TW",
+      "summary": "若一個單字至少包含兩種不同字母，且每種出現字母的「出現次數」彼此皆不相同，則稱為 Cool Word。給定多組單字清單（讀至 EOF），統計每組中有幾個 Cool Word。",
+      "io_spec": "每組先給正整數 n，接著 n 行小寫字串；每組輸出「Case X: count」。",
+      "hints": [
+        "只有一種字母的單字（例如 \"aaa\" 或 \"z\"）雖然頻率不重複，但違反「至少兩種不同字母」的條件，不算 Cool Word！",
+        "統計 26 個字母出現次數後，將非零次數放入 set<int>，檢查 distinct >= 2 && set.size() == distinct。"
+      ],
+      "solution": "對每個單字統計 cnt[26]，收集 cnt[c] > 0 的次數至陣列 freqs 與集合 uniq；若 freqs.size() >= 2 且 uniq.size() == freqs.size() 則答案加一。",
+      "complexity": "每組時間 O(總字元數)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "3\nabbccc\naaaa\nabab\n",
+          "expected_output": "Case 1: 1\n"
+        }
+      ]
+    },
+    "uva:673": {
+      "problem_id": "uva:673",
+      "locale": "zh-TW",
+      "summary": "給定 n 行僅可能包含小括號 () 與中括號 [] 的字串（可能為空行），判斷每行括號是否完全正確配對與巢狀，輸出 Yes 或 No。",
+      "io_spec": "第一行為整數 n，接下來 n 行字串（含可能空行）；每行輸出 Yes 或 No。",
+      "hints": [
+        "空字串（整行沒有任何字元）在題意中屬於合法括號序列，應輸出 Yes，因此必須用 getline 讀取。",
+        "讀完第一行整數 n 後，務必先用 getline 吃掉第一行尾端的換行符號。"
+      ],
+      "solution": "讀取 n 並消耗換行後，迴圈 n 次使用 getline 讀取整行。以 stack<char> 掃描：遇 '(' 或 '[' 推入；遇 ')' 或 ']' 檢查堆疊非空且頂端相符再彈出，否則失敗。掃描結束堆疊為空則印 Yes，否則印 No。",
+      "complexity": "每行時間 O(字串長度)，空間 O(字串長度)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-cpelist",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "3\n([])\n([)]\n\n",
+          "expected_output": "Yes\nNo\nYes\n"
+        }
+      ]
+    },
+    "uva:10055": {
+      "problem_id": "uva:10055",
+      "locale": "zh-TW",
+      "summary": "每行給定兩個不超過 2^32 的非負整數（讀至 EOF），輸出兩數差的絕對值。",
+      "io_spec": "每行兩個非負整數 a, b 至 EOF；每行輸出 |a - b|。",
+      "hints": [
+        "輸入上限達 2^32（4,294,967,296），超過 32-bit signed int，務必使用 long long。",
+        "題目未保證哪個數字比較大，取 abs(a - b)。"
+      ],
+      "solution": "以 while (cin >> a >> b) 讀入 long long a, b，輸出 llabs(a - b) << '\\n'。",
+      "complexity": "每筆時間 O(1)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "12 7\n3000000000 1000000000\n",
+          "expected_output": "5\n2000000000\n"
+        }
+      ]
+    },
+    "uva:10041": {
+      "problem_id": "uva:10041",
+      "locale": "zh-TW",
+      "summary": "給定多組門牌座標集合，選一個位置使得到所有親戚家的絕對距離總和最小，輸出該最小距離總和。",
+      "io_spec": "第一行為筆數 T；每組先給整數 r，接著 r 個整數座標；每組輸出一行最小距離總和。",
+      "hints": [
+        "一維絕對距離和 |x - a_i| 的最小值必發生在排序後的中位數 a[r / 2]。",
+        "注意輸出的是「最小距離總和」，不是中位數座標本身。"
+      ],
+      "solution": "讀入 r 個座標並 std::sort，取 med = a[r / 2]，累加 abs(x - med) 輸出。",
+      "complexity": "每筆時間 O(r log r)，空間 O(r)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "2\n3 2 8 4\n4 1 2 9 10\n",
+          "expected_output": "6\n16\n"
+        }
+      ]
+    },
+    "uva:10252": {
+      "problem_id": "uva:10252",
+      "locale": "zh-TW",
+      "summary": "每次讀取兩行小寫英文字串（可能包含空行，讀至 EOF），找出同時作為兩字串子序列排列的最長字串，並依字典序輸出。",
+      "io_spec": "每兩行為一組字串 a, b 至 EOF；每組輸出一行由小到大排列的共同小寫字母。",
+      "hints": [
+        "題目輸入可能含有空行，請使用 getline(cin, a) && getline(cin, b) 而非 cin >> a >> b。",
+        "每個字母 c 能輸出的次數即為 min(cntA[c], cntB[c])。"
+      ],
+      "solution": "每次用 getline 讀兩行，分別統計 'a'..'z' 出現次數，再依 c = 'a'..'z' 印出 min(cntA[c], cntB[c]) 個 c 並換行。",
+      "complexity": "每組時間 O(|a| + |b|)，空間 O(1)",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "automated_verification": "clang++-c++17-verified",
+      "source_ids": [
+        "cpe-environment",
+        "uva-catalog"
+      ],
+      "generator_note": "CPER 離線原創中文學習草稿與自製測資，非官方原文，待人工審查。",
+      "content_version": 2,
+      "test_cases": [
+        {
+          "origin": "CPER 自製測資（非官方範例）",
+          "checker": "exact",
+          "license_status": "original",
+          "input": "aabc\nabbd\n\nabc\n",
+          "expected_output": "ab\n\n"
+        }
+      ]
+    }
+  }
+}

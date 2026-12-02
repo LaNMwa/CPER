@@ -1,0 +1,189 @@
+{
+  "version": "0.3.0",
+  "updated_at": "2026-12-02T17:00:00+08:00",
+  "review_status": "draft",
+  "official_categories": [
+    {
+      "id": "input-format",
+      "official_name": "輸入格式",
+      "source": "official_cpe56",
+      "summary": "處理不定行數輸入（EOF）、整行字串（getline）、混合 cin 與 getline 的換行殘留、多項式與化學式拆解，以及輸出欄位對齊與正負號格式。",
+      "key_points": [
+        "while (cin >> x) 處理未知筆數測資直到 EOF；混合讀取整數與整行時記得 cin.ignore()。",
+        "格式化輸出時注意首項係數、0 係數省略、正負號空白間隔與結尾換行（UVa 要求每行結尾必須有 '\\n'）。",
+        "字串解析（如化學式 C6H5OH 或日期 YYYY-Month-DD）建議逐字掃描並檢查下一個字元是否為數字。"
+      ],
+      "cpp_snippet": "string line;\nwhile (getline(cin, line)) {\n    // 逐字元處理整行輸入，避免空白被略過\n}",
+      "custom_tags": ["字串剖析", "格式化輸出", "EOF 處理"]
+    },
+    {
+      "id": "string-char",
+      "official_name": "字串字元",
+      "source": "official_cpe56",
+      "summary": "字元分類（isalpha / isdigit / tolower）、游程編碼（Run-Length Encoding）、鍵盤或電話按鍵字元映射、漢明距離與字串前後綴重疊。",
+      "key_points": [
+        "善用定長查表字串或陣列（如電話鍵盤映射表）取代冗長 switch-case。",
+        "字串重疊合併（如 Scrolling Sign）可由最長可能重疊長度往下暴力比對 s1.substr(k - len) == s2.substr(0, len)。",
+        "近似比對單字時，固定長度逐字統計相符字元數比多重 if 更不易寫錯。"
+      ],
+      "cpp_snippet": "int match = 0;\nfor (size_t i = 0; i < a.size(); ++i)\n    if (a[i] == b[i]) ++match;",
+      "custom_tags": ["字元映射", "游程解碼", "前後綴比對"]
+    },
+    {
+      "id": "date-time",
+      "official_name": "日期時間",
+      "source": "official_cpe56",
+      "summary": "閏年規則、每月天數累加、日曆推進、年齡計算、鏡像時鐘與迴文時間枚舉。",
+      "key_points": [
+        "西元閏年判定：(y % 400 == 0) || (y % 4 == 0 && y % 100 != 0)。",
+        "跨天／跨年加減天數時，若規模不大（數千天內）可逐日推進，避免邊界公式錯誤。",
+        "時鐘與時間題優先統一轉換為「自 00:00 起的總分鐘數」，取模 720 或 1440 後再轉回 hh:mm。"
+      ],
+      "cpp_snippet": "bool isLeap(int y) {\n    return (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n}",
+      "custom_tags": ["閏年日曆", "時間換算", "迴文枚舉"]
+    },
+    {
+      "id": "operators-arithmetic",
+      "official_name": "算子運算",
+      "source": "official_cpe56",
+      "summary": "模數與環狀距離、直式加法進位模擬、前綴數字和模 3 規律，以及長除法餘數狀態偵測循環小數。",
+      "key_points": [
+        "環狀頻道切換（0..99）的最短距離為 min(abs(a - b), 100 - abs(a - b))。",
+        "長除法判循環節：記錄「每個餘數第一次出現的小數位索引」，一旦餘數重複即確定循環節長度。",
+        "大範圍整數差值或累加務必使用 long long，避免 32-bit signed int 溢位。"
+      ],
+      "cpp_snippet": "int diff = abs(a - b);\nint steps = min(diff, 100 - diff);",
+      "custom_tags": ["進位模擬", "同餘性質", "循環小數"]
+    },
+    {
+      "id": "primes-factors",
+      "official_name": "質因倍數",
+      "source": "official_cpe56",
+      "summary": "埃氏篩建質數表、質因數分解、最大公因數 std::gcd、互質統計，以及由大到小貪婪拆解 9..2 求最小數位乘積。",
+      "key_points": [
+        "試除法分解 n 只需枚舉 p * p <= n，最後若 n > 1 代表剩餘一個大質因數。",
+        "將整數拆成數位乘積最小（Product of digits）：特判 0 與 1，接著從 9 到 2 依序整除，無法除盡則無解（-1）。",
+        "C++17 標準函式庫 <numeric> 直接提供 std::gcd(a, b) 與 std::lcm(a, b)。"
+      ],
+      "cpp_snippet": "for (long long d = 2; d * d <= n; ++d) {\n    if (n % d == 0) {\n        ++distinctFactors;\n        while (n % d == 0) n /= d;\n    }\n}\nif (n > 1) ++distinctFactors;",
+      "custom_tags": ["質因數分解", "GCD/互質", "埃氏篩"]
+    },
+    {
+      "id": "number-bases",
+      "official_name": "進制基底",
+      "source": "official_cpe56",
+      "summary": "二進位／十六進位轉換、負基底（Base -2）餘數非負修正、費氏基底（Zeckendorf 定理）貪婪表示與自訂編碼。",
+      "key_points": [
+        "負進位（base = -2）：C++ 負數取餘可能為負，若 r < 0 需令 r += 2 且商 q += 1。",
+        "費氏進位（Fibonaccimal Base）：預建費氏數列，從最大不超過 n 的費氏數往下貪婪選取即可保證無相鄰 1。",
+        "印出固定寬度二進位可用 bitset<13>(val).to_string()，清晰不易漏補零。"
+      ],
+      "cpp_snippet": "while (n != 0) {\n    int r = n % -2;\n    n /= -2;\n    if (r < 0) { r += 2; n += 1; }\n    digits.push_back(r);\n}",
+      "custom_tags": ["進位轉換", "負進位", "費氏數列"]
+    },
+    {
+      "id": "2d-grid-rendering",
+      "official_name": "二維寫真",
+      "source": "official_cpe56",
+      "summary": "八方向鄰格掃描（踩地雷、八方向找字）、七段顯示器字元畫與二維字元畫布座標轉換。",
+      "key_points": [
+        "固定定義 dx[8], dy[8] 方向陣列，搭配邊界檢查 0 <= nr < R && 0 <= nc < C，大幅減少複製貼上錯誤。",
+        "二維 ASCII 圖形題先在 vector<string> 畫布填入空白，再去除每行尾端多餘空白（若題目要求）後輸出。",
+        "測資間空行規定（『測資間印一空行』vs『每筆後印一空行』）在 UVa 屬於嚴格比對重點，需設 first 旗標區分。"
+      ],
+      "cpp_snippet": "const int dr[8] = {-1,-1,-1,0,0,1,1,1};\nconst int dc[8] = {-1,0,1,-1,1,-1,0,1};",
+      "custom_tags": ["二維陣列", "方向向量", "ASCII 畫布"]
+    },
+    {
+      "id": "rule-simulation",
+      "official_name": "規則模擬",
+      "source": "official_cpe56",
+      "summary": "反轉相加迴文測試、立體骰子六面翻轉狀態、Luhn 信用卡檢核與 ICPC 記分板多鍵排序。",
+      "key_points": [
+        "骰子翻轉只需維護 {top, north, west}（或六面陣列），每次滾動做固定四元循環置換。",
+        "ICPC 記分板注意：未提交過的隊伍不顯示、AC 後同題後續提交不加罰時、首次 AC 前的 CE/SE 是否計罰時需依題意過濾。",
+        "模擬步驟較多時將單一步驟封裝成小函式，方便用範例逐步印出狀態除錯。"
+      ],
+      "cpp_snippet": "// 北翻：新頂=南, 新北=原頂, 新底=原北, 新南=原底\nint tmp = top; top = south; south = bottom; bottom = north; north = tmp;",
+      "custom_tags": ["狀態模擬", "骰子翻轉", "多鍵規則"]
+    },
+    {
+      "id": "brute-force",
+      "official_name": "正暴窮舉",
+      "source": "official_cpe56",
+      "summary": "幾何點與圖形包含判定、整數長寬高三元組枚舉（a <= b <= c 剪枝）、數位出現頻率前綴統計與因數和反查。",
+      "key_points": [
+        "枚舉體積 a * b * c = N 時，限定 a <= b <= c，外層 a * a * a <= N、中層 a * b * b <= N，複雜度瞬間降到極小。",
+        "值域有限（如 S <= 1000）的反向查詢題，可預先把 1..1000 的因數和算好存表，查詢時 O(1) 回答。",
+        "浮點幾何邊界判定留意題目為嚴格內部（strictly inside）或含邊界。"
+      ],
+      "cpp_snippet": "for (int a = 1; a * a * a <= n; ++a)\n    if (n % a == 0)\n        for (int b = a; a * b * b <= n; ++b)\n            if ((n / a) % b == 0) { int c = n / a / b; /* 更新最小表面積 */ }",
+      "custom_tags": ["剪枝窮舉", "預處理建表", "基礎幾何"]
+    },
+    {
+      "id": "2d-numbering",
+      "official_name": "二維排數",
+      "source": "official_cpe56",
+      "summary": "康托對角線編號、奇數金字塔行號推導、棋盤蛇形移動與螺旋矩陣層級定位（O(1) 數學剝殼）。",
+      "key_points": [
+        "大座標（如 N, P 達 10^5 或 10^9）不可開二維陣列模擬，要先找「第 k 層外框結尾平方數 (2k-1)^2」再沿四邊算偏移。",
+        "估算中間項平方（如 k * (k + 1) / 2 或 (2k - 1)^2）必須全程用 long long 防止溢位。",
+        "用 k = 1, 2, 3 的小例子手算驗證奇偶層方向是否顛倒。"
+      ],
+      "cpp_snippet": "long long ring = (long long)ceil((sqrt((double)p) - 1.0) / 2.0);",
+      "custom_tags": ["數學規律", "對角與螺旋座標", "溢位防護"]
+    },
+    {
+      "id": "combinatorics",
+      "official_name": "排列組合",
+      "source": "official_cpe56",
+      "summary": "二項式係數 C(n, k) 邊乘邊除防溢位、重複組合 DP、固定 1 個數的字典序二進位串與 std::next_permutation 全排列。",
+      "key_points": [
+        "計算 C(n, k) 先令 k = min(k, n - k)，迴圈 i = 1..k 依序 ans = ans * (n - k + i) / i（必整除）。",
+        "std::next_permutation 使用前必須先將序列 std::sort 成字典序最小，才能完整走訪所有不重複排列。",
+        "小範圍重複分割計數（How do you add?）可用二維 DP：dp[k][n] = sum(dp[k-1][n-x]) mod 1000000。"
+      ],
+      "cpp_snippet": "sort(s.begin(), s.end());\ndo {\n    cout << s << '\\n';\n} while (next_permutation(s.begin(), s.end()));",
+      "custom_tags": ["組合數", "字典序排列", "計數 DP"]
+    },
+    {
+      "id": "sorting-order",
+      "official_name": "排序處秩",
+      "source": "official_cpe56",
+      "summary": "逆序數對與相鄰交換次數、貪婪分組折扣（由大到小每三個免最便宜）、單調序列檢查與正負交錯排序貪婪選取。",
+      "key_points": [
+        "只允許交換相鄰元素的最少交換次數 = 序列的逆序數對（Inversion Count）總數。",
+        "自訂排序 comparator 務必遵守嚴格弱序（Strict Weak Ordering）：兩元素相等時必須回傳 false。",
+        "中位數性質：一維點集到單一點距離總和最小的位置即為排序後的中位數 a[n / 2]。"
+      ],
+      "cpp_snippet": "sort(v.begin(), v.end(), [](int a, int b) {\n    return abs(a) < abs(b); // 嚴格小於\n});",
+      "custom_tags": ["自訂排序", "貪婪策略", "逆序數對"]
+    },
+    {
+      "id": "sets-maps",
+      "official_name": "集合映對",
+      "source": "official_cpe56",
+      "summary": "字母重組詞（Anagram）正規化索引、字元頻率唯一性、集合交集／子集關係判定與排列位置索引表。",
+      "key_points": [
+        "判斷 Anagram 最簡潔方式：將單字複本 sort 後作為 map<string, vector<string>> 的 key。",
+        "兩集合 A, B 關係：統計交集大小 inter，可一次區分相等、真子集、不相交與部分重疊。",
+        "反等差數列檢查（Antiarithmetic）：記錄每個數值的出現位置 pos[val]，枚舉首項與公差 O(n^2) 檢查三項位置遞增。"
+      ],
+      "cpp_snippet": "string key = word;\nsort(key.begin(), key.end());\ndict[key].push_back(word);",
+      "custom_tags": ["雜湊與映射", "集合運算", "頻率統計"]
+    },
+    {
+      "id": "stacks-queues",
+      "official_name": "堆疊佇列",
+      "source": "official_cpe56",
+      "summary": "雙端佇列模擬抽牌丟牌、優先佇列（priority_queue）多事件排程、括號配對堆疊與網格廣度優先搜尋（BFS）最短路。",
+      "key_points": [
+        "C++ priority_queue 預設為最大堆；事件時間與優先順序排程可存 tuple<long long, int, string> 搭配 greater<> 建立最小堆。",
+        "括號配對題（如 UVa 673）可能出現「空字串合法」案例，務必使用 getline 讀取整行而非 cin >> s。",
+        "無權重網格最短步數（如西洋棋馬攻擊範圍外的王移動）使用 queue 做 BFS，入佇列當下即標記 visited 避免重複展開。"
+      ],
+      "cpp_snippet": "queue<pair<int,int>> q;\nq.push({sr, sc});\ndist[sr][sc] = 0;",
+      "custom_tags": ["Stack/Queue", "Priority Queue", "網格 BFS"]
+    }
+  ]
+}

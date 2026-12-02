@@ -1,0 +1,47 @@
+[
+  {
+    "id": "cpe-cpelist",
+    "url": "https://cpe.mcu.edu.tw/cpelist.php",
+    "license_status": "link_only",
+    "notes": "Official CPE56 list (56 problems, 14 categories x 4); factual identifiers only.",
+    "retrieved_at": "2026-12-02T16:30:00+08:00",
+    "origin": "official",
+    "license_evidence": "Public metadata index only; full text & test data excluded."
+  },
+  {
+    "id": "cpe-environment",
+    "url": "https://cpe.mcu.edu.tw/environment.php",
+    "license_status": "link_only",
+    "notes": "Official legacy 1-star list (CPE49); factual identifiers only.",
+    "retrieved_at": "2026-12-02T16:30:00+08:00",
+    "origin": "official",
+    "license_evidence": "Public metadata index only; full text & test data excluded."
+  },
+  {
+    "id": "cpe-history",
+    "url": "https://cpe.mcu.edu.tw/history.php",
+    "license_status": "link_only",
+    "notes": "Official CPE exam schedule history (2010-2026, 64 held exams + 1 cancelled).",
+    "retrieved_at": "2026-12-02T16:30:00+08:00",
+    "origin": "official",
+    "license_evidence": "Public metadata index only; full text & test data excluded."
+  },
+  {
+    "id": "cpe-test-data",
+    "url": "https://cpe.mcu.edu.tw/cpe/test_data/problems",
+    "license_status": "link_only",
+    "notes": "Official CPE historical problem index & aggregate pass statistics; statements/testdata not copied.",
+    "retrieved_at": "2026-12-02T16:30:00+08:00",
+    "origin": "official",
+    "license_evidence": "Public metadata index only; full text & test data excluded."
+  },
+  {
+    "id": "uva-catalog",
+    "url": "https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8",
+    "license_status": "link_only",
+    "notes": "Official UVa Online Judge problem numbers, internal PIDs, English titles, and special-judge indicators.",
+    "retrieved_at": "2026-12-02T16:30:00+08:00",
+    "origin": "official",
+    "license_evidence": "Public metadata index only; full text & test data excluded."
+  }
+]

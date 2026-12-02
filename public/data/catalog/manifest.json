@@ -1,0 +1,75 @@
+{
+  "catalogVersion": "0.3.0",
+  "generatedAt": "2026-12-02T16:30:00+08:00",
+  "sources": [
+    {
+      "id": "cpe-cpelist",
+      "url": "https://cpe.mcu.edu.tw/cpelist.php",
+      "license_status": "link_only",
+      "notes": "Official CPE56 list (56 problems, 14 categories x 4); factual identifiers only.",
+      "retrieved_at": "2026-12-02T16:30:00+08:00",
+      "origin": "official",
+      "license_evidence": "Public metadata index only; full text & test data excluded."
+    },
+    {
+      "id": "cpe-environment",
+      "url": "https://cpe.mcu.edu.tw/environment.php",
+      "license_status": "link_only",
+      "notes": "Official legacy 1-star list (CPE49); factual identifiers only.",
+      "retrieved_at": "2026-12-02T16:30:00+08:00",
+      "origin": "official",
+      "license_evidence": "Public metadata index only; full text & test data excluded."
+    },
+    {
+      "id": "cpe-history",
+      "url": "https://cpe.mcu.edu.tw/history.php",
+      "license_status": "link_only",
+      "notes": "Official CPE exam schedule history (2010-2026, 64 held exams + 1 cancelled).",
+      "retrieved_at": "2026-12-02T16:30:00+08:00",
+      "origin": "official",
+      "license_evidence": "Public metadata index only; full text & test data excluded."
+    },
+    {
+      "id": "cpe-test-data",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/problems",
+      "license_status": "link_only",
+      "notes": "Official CPE historical problem index & aggregate pass statistics; statements/testdata not copied.",
+      "retrieved_at": "2026-12-02T16:30:00+08:00",
+      "origin": "official",
+      "license_evidence": "Public metadata index only; full text & test data excluded."
+    },
+    {
+      "id": "uva-catalog",
+      "url": "https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8",
+      "license_status": "link_only",
+      "notes": "Official UVa Online Judge problem numbers, internal PIDs, English titles, and special-judge indicators.",
+      "retrieved_at": "2026-12-02T16:30:00+08:00",
+      "origin": "official",
+      "license_evidence": "Public metadata index only; full text & test data excluded."
+    }
+  ],
+  "coverage": {
+    "yearsCovered": "2010–2026",
+    "heldExamsTotal": 64,
+    "completeExamsCount": 64,
+    "cancelledExams": [
+      {
+        "date": "2021-05-25",
+        "reason": "因肺炎疫情停辦"
+      }
+    ],
+    "examItemsTotal": 444,
+    "canonicalProblemsTotal": 426,
+    "exactUvaProblemsCount": 413,
+    "variantProblemsCount": 13,
+    "specialJudgeProblemsCount": 7,
+    "draftContentCount": 19
+  },
+  "files": {
+    "problems": "/data/catalog/problems.json",
+    "exams": "/data/catalog/exams.json",
+    "collections": "/data/catalog/collections.json",
+    "topics": "/data/catalog/topics.json",
+    "content": "/data/catalog/content.json"
+  }
+}

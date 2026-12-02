@@ -1,0 +1,819 @@
+{
+  "cpe56": {
+    "id": "cpe56",
+    "name": "CPE56 官方必考選集",
+    "short_name": "CPE56",
+    "version": "2027.1",
+    "effective_from": "2027-01-01",
+    "deprecated_at": null,
+    "source_id": "cpe-cpelist",
+    "source_url": "https://cpe.mcu.edu.tw/cpelist.php",
+    "description": "自 2027 年起每次 CPE 考試必有一題選自此 56 題（14 大類 × 每類 4 題）。",
+    "items": [
+      {
+        "collection_id": "cpe56",
+        "position": 1,
+        "problem_id": "uva:272",
+        "official_category": "輸入格式",
+        "cpe_code": "cpe56011",
+        "video_url": "https://youtu.be/DfRyU_TLS0o"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 2,
+        "problem_id": "uva:11356",
+        "official_category": "輸入格式",
+        "cpe_code": "cpe56012",
+        "video_url": "https://youtu.be/2_L2vfccZvc"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 3,
+        "problem_id": "uva:1586",
+        "official_category": "輸入格式",
+        "cpe_code": "cpe56013",
+        "video_url": "https://youtu.be/9V2oxiAYrC8"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 4,
+        "problem_id": "uva:392",
+        "official_category": "輸入格式",
+        "cpe_code": "cpe56014",
+        "video_url": "https://youtu.be/TOkvr8spWQ8"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 5,
+        "problem_id": "uva:12289",
+        "official_category": "字串字元",
+        "cpe_code": "cpe56021",
+        "video_url": "https://www.youtube.com/watch?v=XlwdAQiP45w"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 6,
+        "problem_id": "uva:11541",
+        "official_category": "字串字元",
+        "cpe_code": "cpe56022",
+        "video_url": "https://youtu.be/2Zvm4PPFNXc"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 7,
+        "problem_id": "uva:11576",
+        "official_category": "字串字元",
+        "cpe_code": "cpe56023",
+        "video_url": "https://youtu.be/7vUaBdeTz08"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 8,
+        "problem_id": "uva:10921",
+        "official_category": "字串字元",
+        "cpe_code": "cpe56024",
+        "video_url": "https://youtu.be/MhSPIE1AVKY"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 9,
+        "problem_id": "uva:11650",
+        "official_category": "日期時間",
+        "cpe_code": "cpe56031",
+        "video_url": "https://youtu.be/2_I_kCqzqV8"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 10,
+        "problem_id": "uva:11947",
+        "official_category": "日期時間",
+        "cpe_code": "cpe56032",
+        "video_url": "https://youtu.be/ruweRPCC3XU"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 11,
+        "problem_id": "uva:11219",
+        "official_category": "日期時間",
+        "cpe_code": "cpe56033",
+        "video_url": "https://youtu.be/W0Hbch37uhY"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 12,
+        "problem_id": "uva:11309",
+        "official_category": "日期時間",
+        "cpe_code": "cpe56034",
+        "video_url": "https://youtu.be/17f9x9S6e98"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 13,
+        "problem_id": "uva:12468",
+        "official_category": "算子運算",
+        "cpe_code": "cpe56041",
+        "video_url": "https://youtu.be/kmVzeENrwpg"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 14,
+        "problem_id": "uva:10035",
+        "official_category": "算子運算",
+        "cpe_code": "cpe56042",
+        "video_url": "https://youtu.be/8ka1dOmoQQ4"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 15,
+        "problem_id": "uva:13178",
+        "official_category": "算子運算",
+        "cpe_code": "cpe56043",
+        "video_url": "https://youtu.be/1zo-wnv17YA"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 16,
+        "problem_id": "uva:275",
+        "official_category": "算子運算",
+        "cpe_code": "cpe56044",
+        "video_url": "https://youtu.be/v6mv69fjqko"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 17,
+        "problem_id": "uva:10699",
+        "official_category": "質因倍數",
+        "cpe_code": "cpe56051",
+        "video_url": "https://youtu.be/9LG5PFzkuJA"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 18,
+        "problem_id": "uva:412",
+        "official_category": "質因倍數",
+        "cpe_code": "cpe56052",
+        "video_url": "https://youtu.be/PSQ0OkM-ewg"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 19,
+        "problem_id": "uva:993",
+        "official_category": "質因倍數",
+        "cpe_code": "cpe56053",
+        "video_url": "https://youtu.be/kaCRQjEnf2A"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 20,
+        "problem_id": "uva:516",
+        "official_category": "質因倍數",
+        "cpe_code": "cpe56054",
+        "video_url": "https://youtu.be/RqF5KjXcti0"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 21,
+        "problem_id": "uva:446",
+        "official_category": "進制基底",
+        "cpe_code": "cpe56061",
+        "video_url": "https://youtu.be/O17KhAyeHxI"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 22,
+        "problem_id": "uva:11398",
+        "official_category": "進制基底",
+        "cpe_code": "cpe56062",
+        "video_url": "https://youtu.be/2u3gwTyAVv4"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 23,
+        "problem_id": "uva:11121",
+        "official_category": "進制基底",
+        "cpe_code": "cpe56063",
+        "video_url": "https://youtu.be/3jXp24zFvAs"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 24,
+        "problem_id": "uva:948",
+        "official_category": "進制基底",
+        "cpe_code": "cpe56064",
+        "video_url": "https://youtu.be/COqLKxKe2Q4"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 25,
+        "problem_id": "uva:10189",
+        "official_category": "二維寫真",
+        "cpe_code": "cpe56071",
+        "video_url": "https://youtu.be/7bnJazXu8mo"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 26,
+        "problem_id": "uva:10010",
+        "official_category": "二維寫真",
+        "cpe_code": "cpe56072",
+        "video_url": "https://youtu.be/BwKng_FvHBI"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 27,
+        "problem_id": "uva:706",
+        "official_category": "二維寫真",
+        "cpe_code": "cpe56073",
+        "video_url": "https://youtu.be/5WZO78o7mE8"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 28,
+        "problem_id": "uva:10800",
+        "official_category": "二維寫真",
+        "cpe_code": "cpe56074",
+        "video_url": "https://youtu.be/KNEeDOkU9bM"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 29,
+        "problem_id": "uva:10018",
+        "official_category": "規則模擬",
+        "cpe_code": "cpe56081",
+        "video_url": "https://youtu.be/hOoHq_hQWfw"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 30,
+        "problem_id": "uva:10409",
+        "official_category": "規則模擬",
+        "cpe_code": "cpe56082",
+        "video_url": "https://youtu.be/uw0oltHpvro"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 31,
+        "problem_id": "uva:11743",
+        "official_category": "規則模擬",
+        "cpe_code": "cpe56083",
+        "video_url": "https://youtu.be/GQBVqsHecrY"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 32,
+        "problem_id": "uva:10258",
+        "official_category": "規則模擬",
+        "cpe_code": "cpe56084",
+        "video_url": "https://youtu.be/uUEaIDc-F1g"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 33,
+        "problem_id": "uva:478",
+        "official_category": "正暴窮舉",
+        "cpe_code": "cpe56091",
+        "video_url": "https://youtu.be/7R7D6ww4Aw8"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 34,
+        "problem_id": "uva:10365",
+        "official_category": "正暴窮舉",
+        "cpe_code": "cpe56092",
+        "video_url": "https://youtu.be/W1DyxMymwKk"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 35,
+        "problem_id": "uva:1225",
+        "official_category": "正暴窮舉",
+        "cpe_code": "cpe56093",
+        "video_url": "https://youtu.be/oC9sAJfw4F0"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 36,
+        "problem_id": "uva:11728",
+        "official_category": "正暴窮舉",
+        "cpe_code": "cpe56094",
+        "video_url": "https://youtu.be/dfDMb8z4pNk"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 37,
+        "problem_id": "uva:880",
+        "official_category": "二維排數",
+        "cpe_code": "cpe56101",
+        "video_url": "https://youtu.be/6PrAhXiieTw"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 38,
+        "problem_id": "uva:913",
+        "official_category": "二維排數",
+        "cpe_code": "cpe56102",
+        "video_url": "https://youtu.be/Mb09BcEmdmE"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 39,
+        "problem_id": "uva:10161",
+        "official_category": "二維排數",
+        "cpe_code": "cpe56103",
+        "video_url": "https://youtu.be/QTZrJJ2R-Mo"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 40,
+        "problem_id": "uva:10920",
+        "official_category": "二維排數",
+        "cpe_code": "cpe56104",
+        "video_url": "https://youtu.be/JNMTg1w_O8U"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 41,
+        "problem_id": "uva:530",
+        "official_category": "排列組合",
+        "cpe_code": "cpe56111",
+        "video_url": "https://youtu.be/gJ47NaGeGDQ"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 42,
+        "problem_id": "uva:10943",
+        "official_category": "排列組合",
+        "cpe_code": "cpe56112",
+        "video_url": "https://youtu.be/vNTwCywaASA"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 43,
+        "problem_id": "uva:729",
+        "official_category": "排列組合",
+        "cpe_code": "cpe56113",
+        "video_url": "https://youtu.be/C--tQd-w9Nk"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 44,
+        "problem_id": "uva:10098",
+        "official_category": "排列組合",
+        "cpe_code": "cpe56114",
+        "video_url": "https://youtu.be/ABQPUdy33TY"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 45,
+        "problem_id": "uva:10327",
+        "official_category": "排序處秩",
+        "cpe_code": "cpe56121",
+        "video_url": "https://youtu.be/Q1hCPvB5M1E"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 46,
+        "problem_id": "uva:11369",
+        "official_category": "排序處秩",
+        "cpe_code": "cpe56122",
+        "video_url": "https://youtu.be/ML3WUoSBFmg"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 47,
+        "problem_id": "uva:11942",
+        "official_category": "排序處秩",
+        "cpe_code": "cpe56123",
+        "video_url": "https://youtu.be/LZ61AX2m0W4"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 48,
+        "problem_id": "uva:11039",
+        "official_category": "排序處秩",
+        "cpe_code": "cpe56124",
+        "video_url": "https://youtu.be/yg74zDIvOgU"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 49,
+        "problem_id": "uva:642",
+        "official_category": "集合映對",
+        "cpe_code": "cpe56131",
+        "video_url": "https://youtu.be/jJOLYpJZWwQ"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 50,
+        "problem_id": "uva:12820",
+        "official_category": "集合映對",
+        "cpe_code": "cpe56132",
+        "video_url": "https://youtu.be/WXIzcBi3-iE"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 51,
+        "problem_id": "uva:496",
+        "official_category": "集合映對",
+        "cpe_code": "cpe56133",
+        "video_url": "https://youtu.be/IZrvgWJhSZc"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 52,
+        "problem_id": "uva:10730",
+        "official_category": "集合映對",
+        "cpe_code": "cpe56134",
+        "video_url": "https://youtu.be/uJwS_gFRzkU"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 53,
+        "problem_id": "uva:10935",
+        "official_category": "堆疊佇列",
+        "cpe_code": "cpe56141",
+        "video_url": "https://youtu.be/96taW0oiVMo"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 54,
+        "problem_id": "uva:13190",
+        "official_category": "堆疊佇列",
+        "cpe_code": "cpe56142",
+        "video_url": "https://youtu.be/yafP7ch-Qdk"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 55,
+        "problem_id": "uva:673",
+        "official_category": "堆疊佇列",
+        "cpe_code": "cpe56143",
+        "video_url": "https://youtu.be/ni5jx3NOpuE"
+      },
+      {
+        "collection_id": "cpe56",
+        "position": 56,
+        "problem_id": "uva:11352",
+        "official_category": "堆疊佇列",
+        "cpe_code": "cpe56144",
+        "video_url": "https://youtu.be/tkf7i08rm5Y"
+      }
+    ]
+  },
+  "cpe49": {
+    "id": "cpe49",
+    "name": "舊版一顆星選集（CPE49）",
+    "short_name": "CPE49",
+    "version": "2010.1",
+    "effective_from": "2010-06-09",
+    "deprecated_at": "2027-01-01",
+    "source_id": "cpe-environment",
+    "source_url": "https://cpe.mcu.edu.tw/environment.php",
+    "description": "2026 年底前採用之歷史一顆星選集（共 49 題、9 類），保留供歷屆對照與基礎訓練。",
+    "items": [
+      {
+        "collection_id": "cpe49",
+        "position": 1,
+        "problem_id": "uva:10041",
+        "official_category": "基礎",
+        "cpe_code": "CPE10406"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 2,
+        "problem_id": "uva:10055",
+        "official_category": "基礎",
+        "cpe_code": "CPE10407"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 3,
+        "problem_id": "uva:10035",
+        "official_category": "基礎",
+        "cpe_code": "CPE10404"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 4,
+        "problem_id": "uva:100",
+        "official_category": "基礎",
+        "cpe_code": "CPE10400"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 5,
+        "problem_id": "uva:10929",
+        "official_category": "基礎",
+        "cpe_code": "CPE10460"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 6,
+        "problem_id": "uva:10101",
+        "official_category": "基礎",
+        "cpe_code": "CPE10414"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 7,
+        "problem_id": "uva:10420",
+        "official_category": "基礎",
+        "cpe_code": "CPE21924"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 8,
+        "problem_id": "uva:10008",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE10402"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 9,
+        "problem_id": "uva:10222",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE10425"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 10,
+        "problem_id": "uva:11332",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE10473"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 11,
+        "problem_id": "uva:10252",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE10567"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 12,
+        "problem_id": "uva:490",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE21914"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 13,
+        "problem_id": "uva:272",
+        "official_category": "字元與字串",
+        "cpe_code": "CPE22131"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 14,
+        "problem_id": "uva:12019",
+        "official_category": "數學計算",
+        "cpe_code": "CPE22801"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 15,
+        "problem_id": "uva:10038",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10405"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 16,
+        "problem_id": "uva:10056",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10408"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 17,
+        "problem_id": "uva:10170",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10417"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 18,
+        "problem_id": "uva:10268",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10431"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 19,
+        "problem_id": "uva:10783",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10453"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 20,
+        "problem_id": "uva:10812",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10454"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 21,
+        "problem_id": "uva:11349",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10478"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 22,
+        "problem_id": "uva:11461",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10480"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 23,
+        "problem_id": "uva:11063",
+        "official_category": "數學計算",
+        "cpe_code": "CPE23621"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 24,
+        "problem_id": "uva:10071",
+        "official_category": "數學計算",
+        "cpe_code": "CPE10411"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 25,
+        "problem_id": "uva:10093",
+        "official_category": "進位制轉換",
+        "cpe_code": "CPE10413"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 26,
+        "problem_id": "uva:948",
+        "official_category": "進位制轉換",
+        "cpe_code": "CPE10401"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 27,
+        "problem_id": "uva:10019",
+        "official_category": "進位制轉換",
+        "cpe_code": "CPE10403"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 28,
+        "problem_id": "uva:10931",
+        "official_category": "進位制轉換",
+        "cpe_code": "CPE10461"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 29,
+        "problem_id": "uva:11005",
+        "official_category": "進位制轉換",
+        "cpe_code": "CPE10466"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 30,
+        "problem_id": "uva:10050",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE10517"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 31,
+        "problem_id": "uva:10193",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE10421"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 32,
+        "problem_id": "uva:10190",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE10419"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 33,
+        "problem_id": "uva:10235",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE10428"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 34,
+        "problem_id": "uva:10922",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE10458"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 35,
+        "problem_id": "uva:11417",
+        "official_category": "質數、因數與倍數",
+        "cpe_code": "CPE11076"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 36,
+        "problem_id": "uva:10908",
+        "official_category": "幾何與座標",
+        "cpe_code": "CPE10456"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 37,
+        "problem_id": "uva:10221",
+        "official_category": "幾何與座標",
+        "cpe_code": "CPE10424"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 38,
+        "problem_id": "uva:10642",
+        "official_category": "幾何與座標",
+        "cpe_code": "CPE10447"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 39,
+        "problem_id": "uva:10242",
+        "official_category": "幾何與座標",
+        "cpe_code": "CPE10566"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 40,
+        "problem_id": "uva:10057",
+        "official_category": "排序與中位數",
+        "cpe_code": "CPE10409"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 41,
+        "problem_id": "uva:10062",
+        "official_category": "排序與中位數",
+        "cpe_code": "CPE10410"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 42,
+        "problem_id": "uva:299",
+        "official_category": "排序與中位數",
+        "cpe_code": "CPE22811"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 43,
+        "problem_id": "uva:10226",
+        "official_category": "排序與中位數",
+        "cpe_code": "CPE10426"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 44,
+        "problem_id": "uva:10189",
+        "official_category": "模擬",
+        "cpe_code": "CPE10418"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 45,
+        "problem_id": "uva:10409",
+        "official_category": "模擬",
+        "cpe_code": "CPE11019"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 46,
+        "problem_id": "uva:10415",
+        "official_category": "模擬",
+        "cpe_code": "CPE11020"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 47,
+        "problem_id": "uva:118",
+        "official_category": "模擬",
+        "cpe_code": "CPE23641"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 48,
+        "problem_id": "uva:11150",
+        "official_category": "模擬",
+        "cpe_code": "CPE11067"
+      },
+      {
+        "collection_id": "cpe49",
+        "position": 49,
+        "problem_id": "uva:11321",
+        "official_category": "其他",
+        "cpe_code": "CPE11069"
+      }
+    ]
+  }
+}
