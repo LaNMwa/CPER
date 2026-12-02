@@ -10,7 +10,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['json', { outputFile: 'tests/e2e-results.json' }]],
   use: {
-    baseURL: 'http://127.0.0.1:3100',
+    baseURL: 'http://127.0.0.1:3101',
     trace: 'retain-on-failure',
   },
   projects: [
@@ -20,9 +20,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx next start -p 3100 -H 127.0.0.1',
-    url: 'http://127.0.0.1:3100',
-    reuseExistingServer: !process.env.CI,
+    command: 'npx next start -p 3101 -H 127.0.0.1',
+    url: 'http://127.0.0.1:3101',
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

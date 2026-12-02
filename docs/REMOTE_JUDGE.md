@@ -1,32 +1,46 @@
-# Remote Judge v0.2.1 — implementation and release gate
+# Remote Judge & UVa Submission Investigation (v0.3.0 — 2026-12-02)
 
-2026-12-01. User proposed entering their own UVa credentials in CPER and backend submitting on their behalf; user then asked to continue. Preserve the previously approved official fallback and zero-cost constraint. Treat direct submit as a P0 research/implementation target, not an enabled production service. This decision does not authorize an external service on behalf of UVa or its users.
+## 1. Background & Scope (`FR-EXT-01`, `FR-REMOTE-01..03`, Gate `G6`)
+使用者希望評估並支援站內直接提交程式碼至個人 UVa 帳號。依據 `SPEC.md` 與 `AGENTS.md` 第 3、4 條及 v0.2.1/v0.2.2 修訂，在確認官方允許之整合方式、使用者明確授權、精確 Submission ID 核對及零額外費用（Gate `G6`）前，**嚴禁蒐集、記錄或轉送真實 UVa 帳號密碼與 session cookie**，並必須保留官方手動提交入口與唯讀評測追蹤。
 
-## Evidence
-- UVa registration has a Virtual Judge field: https://onlinejudge.org/index.php?option=com_comprofiler&task=registers
-- UVa submission specification documents form submission: https://onlinejudge.org/index.php?id=15&itemid=30&option=com_content&task=view
-- uHunt documents submission IDs and statuses: https://uhunt.onlinejudge.org/api
-- VJudge lists UVA support: https://vjudge.net/article/create?from=9181
-- Actual developer environment curl to onlinejudge.org failed DNS (curl exit 6). No current raw form fields, login cookies, or actual submission response obtained. No UVa credentials supplied; no actual login or submission attempted. Existing VJudge integration is not proof that CPER is authorized.
+## 2. 2026-12-02 UVa 官網實測查證結果（Live HTTP 200）
+本輪於本機直接連線 `https://onlinejudge.org/` 取得真實網頁與表單結構，查證結果如下：
 
-## Implemented prototype
-`python3 backend/server.py --demo` starts a loopback-only Python HTTP backend and serves the original frontend. Demo account linkage, submission creation, polling, session expiry and disconnect work against synthetic jobs. DEMO_COMPLETE means the workflow finished; no compilation or verdict exists. No UVa password fields, no credential storage, no source retention, no external forwarding. Normal launch without `--demo` denies all remote submission operations (503). Frontend has official fallback; variants do not offer remote submission.
+1. **註冊頁 `Virtual Judge` 欄位真實用途（非第三方 OAuth API）**
+   - 來源：`https://onlinejudge.org/index.php?option=com_comprofiler&task=registers`
+   - 實測 HTML 結構：
+     ```html
+     <input type="checkbox" name="cb_excluderank" id="cb_excluderank" value="1"
+       title="Virtual Judge:Check this box if this user is intended to be used as a virtual judge (do not check it if you do not know what this is)." />
+     ```
+   - 結論：欄位名稱為 `cb_excluderank`，用途是將專用評測機器人帳號（如 VJudge 的公用 bot 帳號）自人類排行榜排除，並非提供第三方網站代理一般使用者登入或 OAuth 委派授權介面。
 
-## Proposed production design (not implemented)
-- Ask UVa for sanctioned integration method and account type; prefer delegated authorization or scoped session. If the provider specifically permits password-based proxy login, obtain explicit per-user consent and send password only over HTTPS to a trusted backend; transient use only, not logged, not persisted, not exported. Expire/revoke protected session token; store separately from application user data with server-side encryption and ownership enforcement. Never bypass CAPTCHA, MFA or rate restrictions. No public deployment of demo server; replace local session with verified CPER user authentication and real provider integration. Avoid cross-account mixing.
-- `Provider` capability contract: `link(approved_authorization) -> verified_account`, `submit(account, problem, language, source, idempotency_key) -> provider_submission_id | ambiguous`, `status(account, submission_id) -> provider_result`, `disconnect(account)`. Do not retry ambiguous submission automatically. Match exact provider submission ID, uid and problem; if ID absent, expose unresolved state and reconcile manually rather than matching merely latest AC. uHunt public username is not identity verification. Language selector must use actual UVa options, not assume C++17.
-- Use a bounded per-user/global quota, explicit consent before forwarding code, timeout/429 backoff, redacted logs, HTTPS, session invalidation and CSRF protection. Confirm no billing. Formal validation: authorized test account, real AC/WA/CE, wrong password, expired session, duplicate clicks, ambiguous upstream response, two accounts, rate limit, source handling, unlink and deletion. Keep official fallback on any failure.
+2. **個人帳號登入機制（Joomla Community Builder `com_comprofiler`）**
+   - 來源：`https://onlinejudge.org/` 首頁 `#mod_loginform`
+   - 實測表單：`POST https://onlinejudge.org/index.php?option=com_comprofiler&task=login`，除 `username` 與 `passwd` 外，每次請求均附帶動態 anti-CSRF token（`cbsecuritym3="cbm_..."` 及隨機 32 碼 hex hidden 欄位 `j...="1"`）並寫入 `.onlinejudge.org` session cookie。
+   - 結論：UVa 並未提供 OAuth2、Personal Access Token、CORS API 或受範圍限制（scoped）之提交憑證。若第三方網站欲以使用者個人帳號代提交，只能代收使用者明文密碼或擷取登入 session cookie 並模擬表單爬蟲，這在未獲 UVa 官方許可下違反憑證安全最小化原則與 CPER 規格禁令。
 
-## Permission inquiry (draft only; not sent)
-Official contact: https://onlinejudge.org/index.php?Itemid=4&option=com_contact
-Subject: Request for guidance on authorized remote submissions for a non-commercial CPE practice platform
-Hello, I am a university student in Taiwan building CPER, a free non-commercial programming practice website. We would like to let users explicitly authorize submissions under their own UVa accounts and retrieve their verdicts. Is third-party proxy login and submission permitted? Is there a supported API or delegated authorization/Virtual Judge account procedure? What usage/rate restrictions and credential handling requirements apply? We will keep official manual submission as the fallback until we have your guidance. Thank you.
+3. **官方允許之提交端點與直達題號預填網址**
+   - 來源：`https://onlinejudge.org/index.php?option=com_content&task=view&id=15&Itemid=30`（Submission Specification）與題目頁 `page=show_problem&problem=36`
+   - 官方規格明載：`Currently, only the submussions via the "Quick Submit" link or the "Submit" icon for each problem is possible.`；且編譯環境固定定義 `ONLINE_JUDGE` 巨集，禁止開啟任何檔案。
+   - 未登入存取 `Quick Submit`（`Itemid=25`）時回傳：`You are not authorised to view this resource. You need to login.`
+   - **重要可用優化**：本輪已自 UVa 官方 51 個題庫卷冊核對全部 413 道精確對應題目的內部 `uva_pid`（例如 UVa 100 為 `problemid=36`），因此 CPER 工作區可直接導向該題專屬提交頁：
+     `https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8&page=submit_problem&problemid={uva_pid}&category=0`
+     使用者點擊「複製程式碼並開啟 UVa 專屬提交頁」後，UVa 會自動預填題號，貼上即可送出，完全不需將 UVa 密碼交予 CPER。
 
-## v0.2.2 — exact read-only verdict tracking (2026-12-01)
-FR-REMOTE-03 implemented as a read-only interim workflow: after a manual official UVa submission, use its exact Submission ID in the CPER problem workspace. Link a public UVa username in Profile first. No login credential, cookie or code is forwarded to the upstream. Public username linkage is not proof of ownership. Direct submit remains gated by G6.
+4. **uHunt 公開評測查詢上游狀態（2026-12-02 實測）**
+   - `curl -i https://uhunt.onlinejudge.org/api/p/num/100` 實測回傳 `HTTP/1.1 502 Bad Gateway`（`nginx/1.15.2`）；鏡像網域 `uhunt.felix-halim.net` 憑證主體不符且指向同一上游。
+   - CPER 已於 Next.js 路由（`/api/uva/link`、`/api/uva/sync`、`/api/uva/public-sync`、`/api/uva/verdict`）及前端完整處理 502／逾時／429 退避，失敗時保留既有評測紀錄並清楚顯示上游狀態，絕不偽造 AC。
 
-- `web/verdict.js` resolves UVa problem number via `/api/p/num/{number}`, then queries `/api/subs-pids/{uid}/{pid}/{sid-1}`. Validate problem metadata, UID response key, exact SID, internal PID, and verdict fields. Reject duplicates/mismatches. No matching by most recent result. Missing and unknown results do not write AC. Pending results retry at most 4 times, 5 seconds apart; request timeout 10 seconds; stop upon navigation or change of UID. No automatic resubmission.
-- Upsert the exact public record into current user's local synced data only after validated response; network failure preserves earlier records. These records are still public imported records, not authenticated CPER-originated submissions. Existing official fallback and synthetic demo stay independent.
-- Documentation: https://uhunt.onlinejudge.org/api (sections Specific Problem, User Submissions, Specific Users' Submissions on Specific Problems). The documentation is reachable via web research. Actual endpoint attempts from container `curl -I --max-time 5 https://uhunt.onlinejudge.org/api/p/num/100` failed DNS exit 6. Web fetch of the example endpoints returned 502. Live response format and CORS remain unverified. No credentials or live submit attempted. No claim of permission to proxy login.
-- Tests: `node --test tests/test_verdict.cjs` 10/10, `python tests/test_remote.py` 8/8, `python tests/test_browser.py` 10/10. Node and browser use synthetic API fixtures; browser uses injected real assets and storage double. No live UVa results, no production deployment. Evidence: `tests/verdict-results.log`, `tests/remote-results.log`, `tests/results.json`, `tests/browser-results.log`.
-- Required external unblock: provider-approved login/submission method and functioning upstream access. Ask provider directly using existing contact draft. Do not add a credential collection form to bypass this gate. A successful public lookup is insufficient to enable direct submit.
+## 3. CPER v0.3.0 已實作架構與安全邊界
+- **Next.js 路由 `/api/remote/[...action]`**（取代原僅限 Python 原型之孤立端點，同時保留 `backend/server.py` 供舊版迴歸測試）：
+  - 預設正式模式（`CPER_REMOTE_JUDGE_MODE=disabled`）：`GET /api/remote/status` 回傳 `mode: "disabled"` 與上述實測原因說明；所有提交請求回傳 `503`，任何包含 `username`、`password`、`passwd`、`cookie` 之請求一律以 `400` 拒絕。
+  - 本機合成測試模式（僅當 `CPER_REMOTE_JUDGE_MODE=demo_loopback` 且 Host 為 `127.0.0.1`/`localhost`）：強制檢查 `Origin`、`X-CPER-CSRF` 與 `HttpOnly; SameSite=Strict` cookie，工作狀態標示 `DEMO_PENDING` → `DEMO_COMPLETE`（`official: false`），不編譯、不留存原始碼、絕不計入正式 AC。
+- **精確 Submission ID 公開評測追蹤（`FR-REMOTE-03`）**：
+  - 實作於 `src/features/uva/uhunt.ts`、`/api/uva/verdict` 與解題工作區（並保留 `web/verdict.js` 10/10 單元測試相容），嚴格驗證同一 `UID`、內部 `PID` 與 `SID`，最多自動輪詢 4 次（間隔 5 秒），導頁或切換帳號即刻中止。
+
+## 4. 解除 G6 所需之人工步驟（供維護者向 UVa 詢問）
+若未來希望啟用站內自動代提交，請透過官方聯絡表單 `https://onlinejudge.org/index.php?Itemid=4&option=com_contact` 向 UVa 管理團隊確認：
+1. 是否允許非商業教學平台申請專用 Virtual Judge 帳號（勾選 `cb_excluderank`）或代理已授權學生提交？
+2. 是否有官方建議之頻率限制（Rate Limit）與表單提交規範？
+未取得明確書面許可前，請維持 `CPER_REMOTE_JUDGE_MODE=disabled`。

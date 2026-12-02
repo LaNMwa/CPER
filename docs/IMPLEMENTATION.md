@@ -1,37 +1,24 @@
-# v0.2.0 實作與驗收紀錄
+# CPER 實作與驗收紀錄（v0.3.0 — 2026-12-02）
 
-## 決策與限制
-使用者已要求直接開發。環境 `npm view next version` 未取得版本；`curl -I --max-time 5 https://registry.npmjs.org/next` 回報 Could not resolve host。沒有完整 WASI C++ sysroot。Chromium 導航到 localhost 和 file URL 回報 ERR_BLOCKED_BY_ADMINISTRATOR。因而先實作可獨立運作的 HTML/CSS/JS 預覽，使用 hash routes、原生 textarea 編輯器、localStorage，未宣稱符合原定框架。後續仍須遷移至原規格的 Next.js/Monaco/IndexedDB 或經使用者確認修改規格。未公開部署，未建立外部帳號或花費。
+## 1. 架構升級與完成範圍
+本版已消除 v0.2.0–v0.2.2 因離線環境限制所採用的暫時無依賴預覽偏差，完整實作核准規格書（`docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DATABASE.md`、`docs/API.md`、`docs/DESIGN.md`）：
 
-## 需求對照
-| Requirement | 實作狀態 |
+| 模組／需求 ID | v0.3.0 實作內容 |
 |---|---|
-| CAT-01/02/03/04 | 部分：官方 56/49 題與 64 場日期、三場題目；搜尋分類狀態排序；完整歷年逐題、難度與 URL 保留篩選待做。出題頻率只基於三場。 |
-| PRO-01 / AI-01/02 | 部分：來源連結、五題原創草稿、自製測資、分類資源。正式內容須人工審查。 |
-| EDI-01/02 | 部分：原生 textarea、行號、Tab/自動縮排、複製下載、重設確認、本機儲存；Monaco、高亮、可調分割、IndexedDB 待做。 |
-| RUN-01/02/03 | 未完成完整編譯；提供本機下載與手動輸出比對，嚴格比較 CRLF 正規化。Run 停用。禁止假結果。 |
-| UVA-01/02/03 | 部分：外部入口及公開 API adapter，帳號更換/解除、sid 去重、保留錯誤舊資料；外部實際請求、認證代理、節流與分批上限待驗證/實作。CPE 變體不計 UVa AC。 |
-| AUTH-01 / SYNC-01 | 未實作；登入顯示尚未設定。 |
-| LEARN-01/02/03 | 部分：收藏筆記、本機狀態、實際活動、選集 AC 覆蓋及簡易未完成題推薦；進階弱點與雲端待做。 |
-| EXAM-01/02 | 部分：180 分鐘、自訂題單、起訖時間、獨立草稿、隱藏題解、已連結 UID 時間窗計分；live AC 未驗證，考試工作區不顯示正式倒數（到期跳回）。 |
-| ADMIN-01/02 | 部分：可重建的人工核對快照，非完整自動抓取；本機匯出與清除；雲端帳號匯出/刪除待做。 |
-| EXT-01 | 不開放代提交。 |
+| **FR-CAT-01..04 / FR-ADMIN-01** | `scripts/import_catalog.py` 自 `cpe.mcu.edu.tw` 與 `onlinejudge.org`（51 卷冊 4,961 題）產出可重現版本化 JSON：涵蓋 2010–2026 **全部 64 場歷屆試題（444 題次）**、1 場停辦紀錄、**CPE56（14×4）**、**CPE49（49 題）**、413 題精確 UVa 對應（含內部 `uva_pid` 與 7 題 Special Judge 標記）及 13 題獨立隔離之 CPE 變體。支援複合篩選、URL 參數保留與出題次數展開回場次。 |
+| **FR-EDI-01..02** | 自託管 **Monaco Editor**（`/vendor/monaco/vs` 懶載入），支援 C++ 語法高亮、行號、括號配對、`⌘/Ctrl+Enter` 快捷執行、重設二次確認、複製與下載 `.cpp`、桌面左右可拖曳調整分割寬度、360px 行動版三欄分頁；草稿儲存於 **IndexedDB**（依 `guest` 與 `user:<uuid>` 嚴格分區，1 秒內自動寫入、`beforeunload` 離頁保護、登出自動清除會員私有快取）。 |
+| **FR-RUN-01..03** | 瀏覽器 **WebAssembly Clang C++17**（`@yowasp/clang@22.0.0-git20695-13`）與獨立 ES Module Web Worker（`public/workers/cpp-runner.worker.js`）＋零網路／零宿主檔案之 `wasi_snapshot_preview1` 沙盒。透過虛擬 `-isystem /compat` 原生支援 `#include <bits/stdc++.h>` 而不改寫使用者原始碼；嚴格區分 `OK`、`CE`、`RE`、`TLE`（3 秒強制終止 Worker）、`OUTPUT_LIMIT`（64 KiB）、`MEMORY_LIMIT`（128 MiB + `sbrk` 攔截）、`CANCELLED`、`UNAVAILABLE`；預設僅正規化 CRLF 並支援 Special Judge 非精確提示。 |
+| **FR-UVA-01..03 / FR-REMOTE-01..03 / FR-EXT-01** | 提供預填 `uva_pid` 之 **UVa 題目專屬提交頁直達入口** 與 Quick Submit；實作 uHunt 唯讀同步（`/api/uva/link`、`/api/uva/sync`、`/api/uva/public-sync`）與精確 Submission ID 追蹤（`/api/uva/verdict`，最多輪詢 4 次）。完成 UVa 官網註冊與登入機制實測調查（詳見 `docs/REMOTE_JUDGE.md`），確認無公開委派提交 API，故 `/api/remote/[...action]` 預設安全停用（Gate `G6`）。 |
+| **FR-AUTH-01 / FR-SYNC-01 / FR-ADMIN-02** | 實作 Supabase GitHub OAuth（`/auth/callback`）、訪客資料登入合併預覽、跨裝置 Revision CAS 儲存（`/api/workspace/save`，`409` 自動雙份保存於 `workspace_conflicts` 並提供並排解決介面）、離線待同步佇列、會員匯出（`GET /api/account/export`）與二次確認刪除帳號（`DELETE /api/account`），並附完整 SQL 遷移檔 `supabase/migrations/0001_init_cper.sql`、`0002_seed_problem_index.sql` 與雙帳號 RLS 測試腳本 `scripts/verify_supabase_rls.mjs`。 |
+| **FR-LEARN-01..03 / FR-EXAM-01..02 / FR-AI-01..02** | 安全無 XSS Markdown 個人筆記、學習總覽 42 天活動圖、CPE56 14 類別覆蓋率與可解釋推薦路徑（1/3/5 題目標）；180 分鐘模擬考（含工作區內即時倒數、隱藏提示題解、時間窗內 UVa AC 嚴格計分）；14 大題型學習指南與 19 題經 `clang++ -std=c++17` 驗證之自製測資（維持 `draft` 待人工審核）。 |
 
-## 題庫核對來源（2026-12-01）
-- https://cpe.mcu.edu.tw/cpelist.php — 14 類各 4 題。
-- https://cpe.mcu.edu.tw/environment.php — 原 49 題及類別。
-- https://cpe.mcu.edu.tw/history.php — 64 場日期（停辦不計）。
-- https://cpe.mcu.edu.tw/cpe/test_data/2026-10-06、2026-05-26、2026-03-24 — 逐題索引。四個題名與 UVa 對應不一致者保留 CPE 變體，仍需確認映射；不把 UVa AC 計入。未下載官方全文與測資。
-- `scripts/build_catalog.py` 是本版人工核對索引可重建腳本，不是全場爬蟲。
-
-## 測試方法
-`node --check web/app.js`；`python3 tests/test_browser.py`。初次實際 localhost 與 file URI 導航均被環境管理策略阻擋；改為將真實 HTML/CSS/JS/JSON 注入 Chromium about:blank，localStorage 使用測試替身。uHunt 錯誤測試使用故意失敗的 fetch 替身，不代表真實連線。瀏覽器畫面與互動實際執行；真實 browser-origin reload、網路、OAuth、RLS、編譯器、完整 V1 release gate 皆未通過驗收。詳見 tests/results.json。截圖使用乾淨資料，無虛構 AC。
-
-## 待人工驗收
-在本機實際開啟預覽，檢查工作區排版、搜尋、保存、模擬考。下一步優先完成正式 C++ WASM、uHunt live、完整題庫及 GitHub/Supabase；再遷移架構、整合安全及正式發布測試。
-
-## v0.2.1
-Added Remote Judge UI and loopback Python backend with explicit demo workflow (FR-REMOTE-01/02 partial). Eight backend tests passed, including actual loopback HTTP status/link/submit/poll/disconnect with CSRF checks. Nine prior frontend regression tests passed using prior test-double environment. Actual Chromium localhost navigation blocked; no browser-to-live-backend end-to-end result. No real UVA submission or credentials; FR-EXT-01 and FR-REMOTE-03 production gate pending. No additional original V1 feature declared complete.
-
-### v0.2.2
-FR-REMOTE-03: exact public verdict tracking implemented and fixture tested, not live validated. FR-EXT-01 direct UVa submit stays disabled. No new payment or dependencies. Remaining WASM, OAuth, cloud sync, full catalog and deployment gates unchanged.
+## 2. 需要使用者協助或人工確認的部署項目
+1. **設定雲端環境變數（啟用 GitHub OAuth 與跨裝置同步）**：
+   - 建立免費 [Supabase](https://supabase.com/) 專案（確認關閉付費超額），在 SQL Editor 依序執行 `supabase/migrations/0001_init_cper.sql` 與 `supabase/migrations/0002_seed_problem_index.sql`。
+   - 於 GitHub Developer Settings 建立 OAuth App，Callback URL 設為 Supabase 提供的 `https://<project-ref>.supabase.co/auth/v1/callback`，並在 Supabase Auth URL Configuration 加入網站網址 `/auth/callback`。
+   - 複製 `.env.example` 為 `.env.local`（或設定於 Vercel Hobby 環境變數），填入 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY` 與服務端專用 `SUPABASE_SERVICE_ROLE_KEY`。
+   - 可使用兩個測試會員帳號 JWT 執行 `node scripts/verify_supabase_rls.mjs` 驗證線上 RLS 隔離。
+2. **等待 uHunt 公開 API 恢復後驗收線上評測同步**：
+   - 本輪（2026-12-02）實測 `https://uhunt.onlinejudge.org/api/*` 回傳 `502 Bad Gateway`；待 uHunt 恢復正常後，可直接於「個人設定」測試公開 UVa 帳號同步與 Submission ID 精確追蹤。
+3. **人工審查離線學習草稿**：
+   - `data/content/learning_content.json`（19 題）與 `data/content/topics.json`（14 類）維持 `review_status: "draft"`，經人工審閱確認無誤後再改為 `"reviewed"`。

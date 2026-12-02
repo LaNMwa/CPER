@@ -73,3 +73,6 @@ FR-EXT-01 is promoted to P0 development/verification target following user's in-
 
 ## v0.2.2 FR-REMOTE-03 interim acceptance
 Workspace may accept a user-provided official Submission ID after manual UVa submission. Public username must already be linked; verify exact UID/PID/SID from uHunt, explicitly label records as public imports, show pending/not found/network failure separately, bound polling, preserve prior data on failure, never substitute a different submission. This interim path is implemented against fixtures, not an approved change eliminating the P0 direct-submit goal. Production G6 remains blocked.
+
+## v0.3.0 正式架構實作狀態補充（2026-12-02）
+已完成正式目標技術棧遷移（Next.js 16 + TypeScript strict + 自託管 Monaco Editor + `@yowasp/clang` 瀏覽器 WASM C++17 編譯與隔離 WASI 沙盒 + IndexedDB 分區儲存 + 2010–2026 全部 64 場歷屆題庫與 UVa 官方 51 卷冊核對 + Supabase Auth GitHub OAuth 與 9 表 PostgreSQL RLS 遷移檔）。經實測 UVa 官網確認無公開委派提交 API（`Virtual Judge` `cb_excluderank` 為機器人排榜排除欄位），故 `G6` 維持預設停用站內代提交，並升級官方入口為預填驗證後 `uva_pid` 之題目專屬提交頁。目前待外部完成項目為：(1) uHunt 上游 `502 Bad Gateway` 恢復後執行真實帳號連線驗收；(2) 使用者配置自有 GitHub OAuth 與 Supabase 專案金鑰後執行線上雙帳號 RLS 驗證與 Vercel 部署；(3) 維護者人工審查 `draft` 學習草稿。詳見 `IMPLEMENTATION.md` 與 `TEST_PLAN.md`。

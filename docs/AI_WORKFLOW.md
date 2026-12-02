@@ -1,30 +1,20 @@
 # AI 開發流程與實際執行紀錄
 
-採用 Spec-Driven Development + Human-in-the-loop。Prompt → 既有需求整理 → Skills 探索 → 網路查證 → 需求訪談 → 規格草稿 → 人工審查 → 技術 PoC → 實作 → 測試 → 人工驗收 → 部署與維護。
+採用 Spec-Driven Development + Human-in-the-loop。完整保留歷次研究、實作與測試真實紀錄，不偽造外部服務狀態或人工審查。
 
-| 日期 | 實際工具／流程 | 結果 |
-|---|---|---|
-| 2026-12-01 | 對話上下文 | 整理 CPER 既有需求、第一輪使用者明確選擇 |
-| 2026-12-01 | Skills Discovery（前一輪） | 檢查可用技能目錄；未發現專用 SDD skill，未聲稱套用文件模板；此專案採自訂規格流程 |
-| 2026-12-01 | Web Research（本輪） | 查閱 CPE 官方、uHunt API、UVa submission spec、Vercel/Supabase、Judge0、Piston、WASM C++ 工具鏈；僅文件研究，未做 live integration |
-| 2026-12-01 | 容器檔案工具 | 建立 Markdown 專案規格包、檢查檔案及 ZIP；非網站程式碼 |
-| 2026-12-01 | Human-in-the-loop | 第一輪決策已確認，規格初稿等待使用者審查 |
+## v0.1.0 – v0.2.2 歷史紀錄摘要（2026-12-01）
+- **v0.1.0–v0.1.1**：完成需求訪談、規格核准（G5）與 freestanding WASM 局部 PoC；當時容器受限於 npm/uHunt/UVa DNS 無法解析。
+- **v0.2.0–v0.2.2**：建立無依賴 HTML/CSS/JS 過渡預覽、本機合成 Remote Judge 原型（`backend/server.py`）與精確 Submission ID 唯讀查詢模組（`web/verdict.js`）。
 
-本階段未執行：正式網站生成、API 實際串接、WASM PoC、OAuth 設定、題庫完整匯入、轉載授權確認、網站測試與部署。不可將文件研究描述成實作或實測。
-
-下一階段每次任務記錄：prompt/需求 ID、讀取的規格、使用工具、檔案變更、命令與實際測試結果、未完成項與風險、人工確認內容。避免收錄密碼、金鑰、私有程式碼或個人資料。規格有變更先提出理由，人工審查後更新 DECISIONS、SPEC、TEST_PLAN、CHANGELOG。
-
-## v0.1.1 實際紀錄（2026-12-01）
-- Human-in-the-loop：使用者確認七項規格，無補充意見。
-- Web：查閱 YoWASP、cppwasm、browsercc、uHunt 文件、CPE 官方公告、Vercel/Supabase pricing、GitHub OAuth/RLS；對 uHunt 直接 URL 嘗試未取得資料（timeout／不可存取）。
-- Container：實際確認原規格文件；複製到新版本，不覆蓋原始規格。curl 對 npm Registry、uHunt 失敗，錯誤 Could not resolve host。Clang 17 產生 freestanding WASM；包含 iostream 的 WASI C++ 編譯失敗。Playwright + Chromium 144 執行局部測試 5/5。未安裝工具鏈、未部署、不宣稱瀏覽器編譯完成。
-- 未新增正式網站程式碼；只新增技術測試原型、真實 log 與規格更新。
-
-## v0.2.0 實際開發紀錄
-使用者在核准 v0.1.1 後明確要求直接開發。讀取既有 AGENTS、SPEC、架構、設計、資料模型、API、可行性；查閱 CPE 官網新舊選集、歷屆日期及三場考試；用 shell、Python、Node、Chromium/Playwright 實際建立及測試前端。npm DNS 和瀏覽器導航受限，使用無依賴架構及 Chromium 注入測試。沒有實際開通付費服務或登入，沒有宣稱已完成 WASM。實作與限制詳見 IMPLEMENTATION.md。下一檢查點為人工操作預覽。
-
-## v0.2.1 — Remote Judge
-Actual: web research of official UVa registration, submit specification, contact, uHunt API and VJudge support; shell curl DNS failed; source inspection, Python standard library backend, JS/CSS amendments, Node syntax check, unittest and HTTP loopback tests, Chromium regression tests with injection. Direct Chromium localhost blocked. No plugin or new skill claimed; no real login or submission. User initiated direction; default disable and explicit synthetic local mode are engineering decisions disclosed for review.
-
-### v0.2.2
-User asked to continue. Read existing source/spec and remote gate, researched official uHunt API and UVa registration/contact, attempted live endpoint via curl and web fetch (DNS/502), edited verdict module/UI and docs, ran Node/Python/Chromium fixture/regression tests, rebuilt preview and packaged. No provider permission or real login/submission obtained; no claim that tests are live. Engineering decision: exact read-only tracking as intermediate progress; not a substitute for direct submit.
+## v0.3.0 正式架構遷移與全功能實作紀錄（2026-12-02）
+- **任務目標**：依據使用者指示接續開發至可正式部署版本，優先完成 WASM C++17 編譯與執行、Monaco Editor、完整歷屆題庫、GitHub OAuth、Supabase 同步，以及研究 UVa 允許的站內代理提交方式。
+- **讀取規格**：完整檢閱 `AGENTS.md`、`README.md`、`CHANGELOG.md` 與 `docs/` 下全部 12 份規格／架構／資料庫／API／設計／測試／遠端評測文件及既有程式碼。
+- **真實外部網路查證**：
+  - `npm Registry`：連線正常，安裝並實測 Next.js `16.4.6`、Monaco Editor `0.58.0`、`@yowasp/clang@22.0.0-git20695-13`、`@supabase/ssr@0.12.7`、`@supabase/supabase-js@2.120.0`、Vitest `3.0.9`、Playwright `1.65.2`。
+  - `cpe.mcu.edu.tw`：連線正常（HTTP 200），擷取並核對 `history.php`、`cpelist.php`、`environment.php` 與 `/cpe/test_data/problems` 全部 64 場歷屆考題索引。
+  - `onlinejudge.org`：連線正常（HTTP 200），核對全部 51 個題庫卷冊（4,961 題）取得官方英文題名、內部 `uva_pid`、Special Judge 標記與專屬題號提交頁格式；並實測查明註冊表單 `Virtual Judge` 實為 `cb_excluderank` 排榜排除欄位、登入表單 `mod_loginform` 具動態 `cbsecuritym3` CSRF 保護且無第三方委派 API。
+  - `uhunt.onlinejudge.org`：實測回傳 `HTTP 502 Bad Gateway`（`nginx/1.15.2`），如實記錄並實作前後端 502 降級保護。
+- **實作與測試驗證**：
+  - 建立 Git 版本控制基準 commit 與原子化提交紀錄。
+  - 以本機 `/usr/bin/clang++ -std=c++17` 交叉驗證全部 19 題自製測資（`scripts/verify_samples.py`）。
+  - 執行 `npm run typecheck`、Vitest 13 項單元測試（含真實 WASM C++17 編譯執行、`<bits/stdc++.h>`、CE、RE、64 KiB 輸出上限、128 MiB `sbrk` 記憶體上限與 1,000 筆篩選效能）、舊版 `tests/test_verdict.cjs`（10/10）與 `tests/test_remote.py`（8/8）、`npm run build` 正式建置，以及 Playwright 真實 Chromium 端對端測試（3/3 通過，含瀏覽器 Worker 內真實 WASM C++17 執行與 3 秒無窮迴圈 TLE 終止）。

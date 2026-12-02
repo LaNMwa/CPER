@@ -1,10 +1,16 @@
 # AGENTS.md — CPER
 
-## 目前狀態
-使用者已明確核准規格並指示直接開發。v0.2.0 為可操作的開發預覽，因環境 npm DNS 與外部網路受限，暫時採用無依賴前端及本機資料儲存。此為暫時偏差，未取代已核准的 Next.js/Monaco/WASM/Supabase 目標；見 docs/IMPLEMENTATION.md。不可將預覽視為正式 V1、不可開啟付費或冒充外部服務驗收。
+## 目前狀態（v0.3.0 — 2026-12-02）
+已依核准規格完成正式可部署版本架構遷移（Next.js 16 App Router + TypeScript strict + 自託管 Monaco Editor + 瀏覽器 `@yowasp/clang` WASM C++17 編譯與隔離 WASI 沙盒 + 2010–2026 完整 64 場歷屆題庫 + Supabase GitHub OAuth / PostgreSQL RLS 遷移腳本 + uHunt 唯讀同步與精確 Submission ID 追蹤）。
+
+尚未完成之外部人工／上游依賴（不得偽造為已通過）：
+- `uHunt API`（`https://uhunt.onlinejudge.org/api/*`）於 2026-12-02 本機實測回傳 `HTTP 502 Bad Gateway`，待上游恢復後驗收真實連線；
+- `Supabase` 專案與 `GitHub OAuth App` 待使用者填入自有環境變數（`.env.local`）後執行雙帳號線上 RLS 實測與 `Vercel Hobby` 正式網域部署；
+- 離線原創中文學習摘要與題解維持 `review_status: draft` 待人工審核；
+- 站內直接代理提交至個人 UVa 帳號仍受 Gate `G6`（官方書面授權）阻擋，預設安全停用（`CPER_REMOTE_JUDGE_MODE=disabled`）。
 
 ## 開發前必讀
-README.md、docs/SPEC.md、docs/DECISIONS.md；依任務再讀 ARCHITECTURE、DATABASE、API、DESIGN、TEST_PLAN、ROADMAP、REFERENCES。若文件有衝突，以使用者最新明確決策及經核准的 SPEC 為準；未核准的技術選擇標示提案。
+`README.md`、`docs/SPEC.md`、`docs/DECISIONS.md`；依任務再讀 `ARCHITECTURE`、`DATABASE`、`API`、`DESIGN`、`TEST_PLAN`、`ROADMAP`、`REFERENCES`、`REMOTE_JUDGE`、`FEASIBILITY`、`IMPLEMENTATION`。
 
 ## 執行規則
 1. 任務先對應 requirement ID，說明範圍、依賴及驗收；不自行擴充或刪減核心功能。
@@ -13,13 +19,11 @@ README.md、docs/SPEC.md、docs/DECISIONS.md；依任務再讀 ARCHITECTURE、DA
 4. UVa 正式評測與本機測試完全分開；不蒐集 UVa 密碼或 cookie，不擅自代提交；不偽造 AC、使用量、題庫、測試或截圖。
 5. 使用者程式碼隔離執行；限制資源、可取消，不在一般 Next serverless process 執行任意程式。RLS 必須以兩帳號驗證；secret 僅服務端且不 commit。
 6. 題庫來源、授權、版本與 review 狀態須可追溯，未授權全文不發布；AI 內容經審查才公開。測試 fixture 與正式資料分離。
-7. 變更後執行相關 unit/e2e、lint/typecheck/build（適用時）；記錄實際命令、環境、輸出與失敗。不把未跑測試標成通過。
+7. 變更後執行相關 unit/e2e、lint/typecheck/build；記錄實際命令、環境、輸出與失敗。不把未跑測試標成通過。
 8. 更新 SPEC 或相關 docs、DECISIONS、TEST_PLAN、CHANGELOG、AI_WORKFLOW；需求或架構變更先提交建議與影響，待使用者確認再實作。
-9. 到人工 checkpoint 提供可檢查成果、實際畫面（如已執行）、驗收項與未完成限制，等待審查。不要將課程成果中的人工審查偽造為已發生。
+9. 到人工 checkpoint 提供可檢查成果、實際畫面、驗收項與未完成限制，等待審查。不要將課程成果中的人工審查偽造為已發生。
 10. Git commits 原子化，訊息包含 requirement/issue ID；不可覆蓋使用者未提交變更；不執行破壞性操作或自行公開私有資料。
 
-## v0.2.1 Remote Judge amendment
-Read docs/REMOTE_JUDGE.md before working on FR-EXT-01/FR-REMOTE-01–03. User wants station-in-site submit, but production adapter is blocked by G6. No real credential input, collection, logging or forwarding until permitted mechanism is verified. Demo mode is loopback-only, explicit, synthetic, never produces official verdicts. Do not deploy this Python development backend publicly or represent it as a production auth system.
-
-## v0.2.2 tracking amendment
-`web/verdict.js` is a read-only public API adapter; keep exact UID/PID/SID checks and bounded polling. `node --test tests/test_verdict.cjs` plus browser/backend regression required. Do not treat public username association or fixture verdicts as verified authentication or CPER-issued submission. G6 continues to gate real direct submit.
+## Remote Judge & Verdict Tracking 規範
+- 詳讀 `docs/REMOTE_JUDGE.md`。通過 `G6` 前嚴禁新增任何真實 UVa 帳密或 cookie 收集介面。
+- 保留 `node --test tests/test_verdict.cjs` 與 `python3 tests/test_remote.py` 迴歸相容，並以 `npm test` 與 `npm run test:e2e` 作為正式 Next.js 套件驗收標準。
