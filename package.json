@@ -1,0 +1,43 @@
+{
+  "name": "cper",
+  "version": "0.3.0",
+  "private": true,
+  "description": "CPER — CPE Practice & Review (Next.js + Monaco + WASM Clang C++17 + Supabase)",
+  "scripts": {
+    "postinstall": "node scripts/prepare_vendor.mjs",
+    "dev": "next dev",
+    "build": "node scripts/prepare_vendor.mjs && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "next lint || tsc --noEmit",
+    "catalog:build": "python3 scripts/import_catalog.py",
+    "catalog:verify-samples": "python3 scripts/verify_samples.py",
+    "test:unit": "vitest run",
+    "test:legacy": "node --test tests/test_verdict.cjs && python3 tests/test_remote.py",
+    "test:e2e": "playwright test",
+    "test": "npm run typecheck && npm run test:unit && npm run test:legacy"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "4.7.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "@yowasp/clang": "22.0.0-git20695-13",
+    "lucide-react": "1.86.0",
+    "monaco-editor": "0.58.0",
+    "next": "16.4.6",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.13.10",
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
+    "postcss": "8.5.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.8.2",
+    "vitest": "3.0.9"
+  }
+}

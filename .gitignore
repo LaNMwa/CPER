@@ -3,10 +3,11 @@ node_modules/
 .pnp
 .pnp.js
 
-# Next.js build output
+# Next.js build output & copied vendor bundles
 .next/
 out/
 build/
+public/vendor/
 
 # Testing & Playwright
 test-results/
