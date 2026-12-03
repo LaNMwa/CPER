@@ -50,7 +50,7 @@ export interface UvaSubmissionRecord {
   runtimeMs: number;
   submittedAt: number; // UTC ms
   languageId?: number;
-  source: 'uhunt-sync' | 'uhunt-exact';
+  source: 'uhunt-sync' | 'uhunt-exact' | 'uva-direct';
 }
 
 export interface PracticeEventRecord {

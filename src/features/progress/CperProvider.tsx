@@ -59,6 +59,14 @@ export interface GuestMergePreview {
   total: number;
 }
 
+export interface UvaDirectSessionInfo {
+  enabled: boolean;
+  connected: boolean;
+  username: string | null;
+  uvaUid: number | null;
+  languages: ReadonlyArray<{ id: string; label: string }>;
+}
+
 interface CperContextValue {
   ready: boolean;
   supabaseEnabled: boolean;
@@ -71,6 +79,7 @@ interface CperContextValue {
   toastMessage: string | null;
   guestMergePreview: GuestMergePreview | null;
   acProblemIds: ReadonlySet<string>;
+  uvaDirect: UvaDirectSessionInfo;
   notify: (msg: string) => void;
   toggleTheme: () => void;
   getProblemState: (problemId: string) => PracticeStateLabel;
@@ -95,6 +104,15 @@ interface CperContextValue {
   dismissGuestMerge: () => void;
   flushCloudSyncNow: () => Promise<void>;
   resolveConflict: (conflictId: string, choice: 'keep_local' | 'keep_remote') => Promise<void>;
+  // UVa Direct In-Site Connection & Sync
+  refreshDirectUvaStatus: () => Promise<void>;
+  loginDirectUva: (username: string, password: string) => Promise<{ ok: boolean; message: string }>;
+  logoutDirectUva: () => Promise<void>;
+  syncDirectUva: () => Promise<{ ok: boolean; message: string }>;
+  upsertDirectSubmissionRecord: (
+    record: UvaSubmissionRecord,
+    linkMeta?: { username: string; uid: number }
+  ) => void;
   // UVa Read-Only Sync & Exact Tracking
   linkAndSyncUva: (username: string) => Promise<{ ok: boolean; message: string }>;
   unlinkUva: () => Promise<void>;
@@ -155,6 +173,19 @@ export function CperProvider({
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [guestMergePreview, setGuestMergePreview] = useState<GuestMergePreview | null>(null);
+  const [uvaDirect, setUvaDirect] = useState<UvaDirectSessionInfo>({
+    enabled: false,
+    connected: false,
+    username: null,
+    uvaUid: null,
+    languages: [
+      { id: '5', label: 'C++11 5.3.0 (UVa 推薦 · 相容標準 C++)' },
+      { id: '3', label: 'C++ 5.3.0 (GNU C++98)' },
+      { id: '1', label: 'ANSI C 5.3.0' },
+      { id: '2', label: 'JAVA 1.8.0' },
+      { id: '6', label: 'PYTH3 3.5.1 (Python 3)' },
+    ],
+  });
 
   const partitionKey = user ? `user:${user.id}` : 'guest';
   const partitionRef = useRef<PartitionData>(partition);
@@ -220,19 +251,30 @@ export function CperProvider({
     });
   }, []);
 
-  // Schedule debounced local IndexedDB write within 600ms (< 1s requirement FR-EDI-02)
+  const pushGuestDiskBackup = useCallback((data: PartitionData) => {
+    void fetch('/api/local-store', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }).catch(() => undefined);
+  }, []);
+
+  // Schedule debounced local IndexedDB write (+ local disk JSON store) within 450ms (< 1s requirement FR-EDI-02)
   const schedulePersist = useCallback(
     (nextData: PartitionData, keyOverride?: string) => {
       const targetKey = keyOverride ?? partitionKeyRef.current;
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       saveTimerRef.current = setTimeout(async () => {
         const ok = await savePartition(targetKey, nextData);
+        if (targetKey === 'guest') {
+          pushGuestDiskBackup(nextData);
+        }
         if (!ok) {
           notify('本機儲存空間不足或受限，請匯出 JSON 或下載 .cpp 備份草稿。');
         }
       }, 450);
     },
-    [notify]
+    [notify, pushGuestDiskBackup]
   );
 
   // Flush synchronously before page unload / tab hide (FR-EDI-02)
@@ -523,7 +565,42 @@ export function CperProvider({
         }
       }
 
-      const guestData = await loadPartition('guest');
+      let guestData = await loadPartition('guest');
+      try {
+        const diskRes = await fetch('/api/local-store', { cache: 'no-store' });
+        if (diskRes.ok) {
+          const diskPayload = (await diskRes.json()) as {
+            enabled?: boolean;
+            data?: PartitionData | null;
+          };
+          if (diskPayload.enabled && diskPayload.data && typeof diskPayload.data === 'object') {
+            const idbSummary = countNonTrivialGuestItems(guestData);
+            const hasIdbContent =
+              idbSummary.total > 0 ||
+              Boolean(guestData.uvaLink) ||
+              guestData.uvaSubmissions.length > 0;
+            if (!hasIdbContent || (diskPayload.data.updatedAt ?? 0) > (guestData.updatedAt ?? 0)) {
+              guestData = { ...createEmptyPartition(), ...diskPayload.data };
+              await savePartition('guest', guestData);
+            } else {
+              pushGuestDiskBackup(guestData);
+            }
+          }
+        }
+      } catch {
+        // Ignore offline/static mode
+      }
+
+      try {
+        const directRes = await fetch('/api/uva/direct/status', { cache: 'no-store' });
+        if (directRes.ok && mounted) {
+          const st = (await directRes.json()) as UvaDirectSessionInfo;
+          setUvaDirect(st);
+        }
+      } catch {
+        // Ignore
+      }
+
       if (mounted) {
         setUser(null);
         setSyncState('guest_local');
@@ -1315,13 +1392,193 @@ export function CperProvider({
     return JSON.stringify(payload, null, 2);
   }, [user]);
 
+  const refreshDirectUvaStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/uva/direct/status', { cache: 'no-store' });
+      if (res.ok) {
+        const st = (await res.json()) as UvaDirectSessionInfo;
+        setUvaDirect(st);
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const mergeDirectSubmissionsIntoPartition = useCallback(
+    async (username: string, uvaUid: number, incoming: UvaSubmissionRecord[]) => {
+      const prev = partitionRef.current;
+      const sameAccount =
+        prev.uvaLink && prev.uvaLink.username.toLowerCase() === username.toLowerCase();
+      const effectiveUid = sameAccount ? prev.uvaLink!.uid : uvaUid;
+
+      const bySid = new Map<number, UvaSubmissionRecord>();
+      if (sameAccount) {
+        for (const s of prev.uvaSubmissions) {
+          bySid.set(s.submissionId, { ...s, uvaUid: effectiveUid });
+        }
+      }
+      for (const s of incoming) {
+        bySid.set(s.submissionId, { ...s, uvaUid: effectiveUid });
+      }
+
+      const merged = Array.from(bySid.values()).sort((a, b) => b.submissionId - a.submissionId);
+      const now = Date.now();
+      const nextData: PartitionData = {
+        ...prev,
+        uvaLink: {
+          username,
+          uid: effectiveUid,
+          linkedAt: sameAccount ? (prev.uvaLink?.linkedAt ?? now) : now,
+          lastSyncAt: now,
+          lastSyncStatus: 'ok (UVa 官網直連)',
+          ownershipVerified: false,
+        },
+        uvaSubmissions: merged,
+        updatedAt: now,
+      };
+      setPartition(nextData);
+      await savePartition(partitionKeyRef.current, nextData);
+      if (partitionKeyRef.current === 'guest') {
+        pushGuestDiskBackup(nextData);
+      }
+    },
+    [pushGuestDiskBackup]
+  );
+
+  const loginDirectUva = useCallback(
+    async (username: string, password: string): Promise<{ ok: boolean; message: string }> => {
+      try {
+        const res = await fetch('/api/uva/direct/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const payload = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          username?: string;
+          uvaUid?: number;
+          submissions?: UvaSubmissionRecord[];
+          solvedCount?: number;
+        };
+        if (!res.ok || !payload.ok || !payload.username || !payload.uvaUid) {
+          return {
+            ok: false,
+            message: payload.error ?? `UVa 登入失敗（HTTP ${res.status}）`,
+          };
+        }
+
+        await mergeDirectSubmissionsIntoPartition(
+          payload.username,
+          payload.uvaUid,
+          payload.submissions ?? []
+        );
+        await refreshDirectUvaStatus();
+        const msg = `已連上 UVa 官網（${payload.username}）並同步 ${payload.solvedCount ?? 0} 題 CPE 相關 AC 紀錄！現在可直接在站內一鍵送交程式碼。`;
+        notify(`已連上 UVa：${payload.username}`);
+        return { ok: true, message: msg };
+      } catch (err) {
+        return {
+          ok: false,
+          message: err instanceof Error ? err.message : '連線至 UVa 失敗',
+        };
+      }
+    },
+    [mergeDirectSubmissionsIntoPartition, notify, refreshDirectUvaStatus]
+  );
+
+  const logoutDirectUva = useCallback(async () => {
+    await fetch('/api/uva/direct/logout', { method: 'POST' }).catch(() => undefined);
+    setUvaDirect((prev) => ({
+      ...prev,
+      connected: false,
+      username: null,
+      uvaUid: null,
+    }));
+    notify('已登出 UVa 直連工作階段（本機已同步之紀錄仍保留）');
+  }, [notify]);
+
+  const syncDirectUva = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
+    try {
+      const res = await fetch('/api/uva/direct/sync', { method: 'POST' });
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        username?: string;
+        uvaUid?: number;
+        submissions?: UvaSubmissionRecord[];
+        solvedCount?: number;
+      };
+      if (!res.ok || !payload.ok || !payload.username || !payload.uvaUid) {
+        return {
+          ok: false,
+          message: payload.error ?? `同步失敗（HTTP ${res.status}）`,
+        };
+      }
+      await mergeDirectSubmissionsIntoPartition(
+        payload.username,
+        payload.uvaUid,
+        payload.submissions ?? []
+      );
+      const msg = `已從 UVa 官網同步最新紀錄（共對應 ${payload.solvedCount ?? 0} 題 AC）。`;
+      notify('已同步 UVa 官網紀錄');
+      return { ok: true, message: msg };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : '同步失敗',
+      };
+    }
+  }, [mergeDirectSubmissionsIntoPartition, notify]);
+
+  const upsertDirectSubmissionRecord = useCallback(
+    (record: UvaSubmissionRecord, linkMeta?: { username: string; uid: number }) => {
+      setPartition((prev) => {
+        const effectiveLink =
+          prev.uvaLink ??
+          (linkMeta
+            ? {
+                username: linkMeta.username,
+                uid: linkMeta.uid,
+                linkedAt: Date.now(),
+                lastSyncAt: Date.now(),
+                lastSyncStatus: 'ok (UVa 官網直連)',
+                ownershipVerified: false as const,
+              }
+            : null);
+
+        const normalizedUid = effectiveLink ? effectiveLink.uid : record.uvaUid;
+        const normalizedRecord: UvaSubmissionRecord = {
+          ...record,
+          uvaUid: normalizedUid,
+        };
+
+        const nextSubs = [
+          normalizedRecord,
+          ...prev.uvaSubmissions.filter((x) => x.submissionId !== normalizedRecord.submissionId),
+        ].sort((a, b) => b.submissionId - a.submissionId);
+
+        const nextData: PartitionData = {
+          ...prev,
+          uvaLink: effectiveLink,
+          uvaSubmissions: nextSubs,
+          updatedAt: Date.now(),
+        };
+        schedulePersist(nextData);
+        return nextData;
+      });
+    },
+    [schedulePersist]
+  );
+
   const clearLocalGuestData = useCallback(async () => {
     await clearPartition('guest');
+    await fetch('/api/local-store', { method: 'DELETE' }).catch(() => undefined);
     if (!user) {
       const empty = createEmptyPartition();
       setPartition(empty);
     }
-    notify('已清除此瀏覽器內的訪客本機資料');
+    notify('已清除本機儲存資料');
   }, [notify, user]);
 
   const deleteMemberAccount = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
@@ -1362,6 +1619,7 @@ export function CperProvider({
       toastMessage,
       guestMergePreview,
       acProblemIds,
+      uvaDirect,
       notify,
       toggleTheme,
       getProblemState,
@@ -1376,6 +1634,11 @@ export function CperProvider({
       dismissGuestMerge,
       flushCloudSyncNow: pushDirtyWorkspacesToCloud,
       resolveConflict,
+      refreshDirectUvaStatus,
+      loginDirectUva,
+      logoutDirectUva,
+      syncDirectUva,
+      upsertDirectSubmissionRecord,
       linkAndSyncUva,
       unlinkUva,
       trackExactSubmission,
@@ -1403,11 +1666,14 @@ export function CperProvider({
       guestMergePreview,
       lastCloudSyncError,
       linkAndSyncUva,
+      loginDirectUva,
+      logoutDirectUva,
       notify,
       partition,
       pushDirtyWorkspacesToCloud,
       ready,
       recordPracticeEvent,
+      refreshDirectUvaStatus,
       resetWorkspaceCode,
       resolveConflict,
       sessionExpiredNotice,
@@ -1416,6 +1682,7 @@ export function CperProvider({
       signOut,
       startContest,
       supabaseEnabled,
+      syncDirectUva,
       syncState,
       theme,
       toastMessage,
@@ -1424,7 +1691,9 @@ export function CperProvider({
       unlinkUva,
       updateContestDraft,
       updateWorkspace,
+      upsertDirectSubmissionRecord,
       user,
+      uvaDirect,
     ]
   );
 

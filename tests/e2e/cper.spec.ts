@@ -178,4 +178,109 @@ int main() {
     );
     expect(hasOverflow).toBe(false);
   });
+
+  test('supports in-site UVa login, one-click direct submission, live verdict polling, and UVa AC status update', async ({
+    page,
+  }) => {
+    let pollCalls = 0;
+    await page.route('**/api/uva/direct/login', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          connected: true,
+          username: 'cpe_student',
+          uvaUid: 98765,
+          submissions: [],
+          solvedCount: 0,
+        }),
+      });
+    });
+
+    await page.route('**/api/uva/direct/status', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          enabled: true,
+          connected: pollCalls > 0,
+          username: pollCalls > 0 ? 'cpe_student' : null,
+          uvaUid: pollCalls > 0 ? 98765 : null,
+          languages: [{ id: '5', label: 'C++11 5.3.0 (UVa 推薦 · 相容標準 C++)' }],
+        }),
+      });
+    });
+
+    await page.route('**/api/uva/direct/submit', async (route) => {
+      pollCalls = 1;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          submissionId: 31408888,
+          uvaUid: 98765,
+          uvaPid: 36,
+          username: 'cpe_student',
+          message: '已成功送交至 UVa Online Judge（Submission #31408888）',
+        }),
+      });
+    });
+
+    await page.route('**/api/uva/direct/verdict*', async (route) => {
+      pollCalls++;
+      const accepted = pollCalls >= 3;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          found: true,
+          row: {
+            submissionId: 31408888,
+            uvaPid: 36,
+            uvaNumber: 100,
+            problemTitle: 'The 3n + 1 problem',
+            verdictText: accepted ? 'Accepted' : 'In judge queue',
+            verdictId: accepted ? 90 : 20,
+            isPending: !accepted,
+            languageText: 'C++11',
+            runtimeMs: accepted ? 10 : 0,
+            submittedAt: Date.now(),
+            hasCompileErrorLink: false,
+          },
+          record: {
+            submissionId: 31408888,
+            uvaUid: 98765,
+            uvaPid: 36,
+            problemId: 'uva:100',
+            verdictId: accepted ? 90 : 20,
+            runtimeMs: accepted ? 10 : 0,
+            submittedAt: Date.now(),
+            source: 'uva-direct',
+          },
+          compileError: null,
+        }),
+      });
+    });
+
+    await page.goto('/problems/uva%3A100');
+    await expect(page.getByRole('tab', { name: /原題 PDF 站內閱讀/ })).toBeVisible();
+
+    // Login inline inside workspace
+    await page.getByPlaceholder('UVa Username 帳號').fill('cpe_student');
+    await page.getByPlaceholder('UVa Password 密碼').fill('my_password');
+    pollCalls = 1;
+    await page.getByTestId('inline-uva-login-btn').click();
+
+    // One-click submit to UVa & observe live verdict transition -> UVa AC!
+    await expect(page.getByTestId('direct-uva-submit-btn')).toBeVisible();
+    await page.getByTestId('direct-uva-submit-btn').click();
+
+    await expect(page.getByTestId('direct-uva-verdict-box')).toContainText('Accepted', {
+      timeout: 15_000,
+    });
+    await expect(page.locator('main')).toContainText('UVa AC');
+  });
 });

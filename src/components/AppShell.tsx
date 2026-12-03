@@ -20,6 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     user,
     syncState,
+    uvaDirect,
     theme,
     toggleTheme,
     toastMessage,
@@ -36,7 +37,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const syncLabel =
     syncState === 'guest_local'
-      ? '本機訪客模式'
+      ? uvaDirect.connected
+        ? `本機儲存 · UVa (${uvaDirect.username})`
+        : '本機儲存已啟用'
       : syncState === 'synced'
         ? '雲端已同步'
         : syncState === 'syncing'
@@ -111,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="inline-block w-2 h-2 rounded-full"
                 style={{
                   background:
-                    syncState === 'synced'
+                    syncState === 'synced' || syncState === 'guest_local'
                       ? '#10b981'
                       : syncState === 'conflict' || syncState === 'error'
                         ? '#ef4444'
@@ -134,7 +137,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/profile"
               className="cper-btn px-3 py-1.5 text-xs font-semibold"
             >
-              {user ? `會員：${user.userName ?? '已登入'}` : '個人設定 / 登入'}
+              {uvaDirect.connected
+                ? `UVa：${uvaDirect.username}`
+                : user
+                  ? `會員：${user.userName ?? '已登入'}`
+                  : 'UVa 帳號 / 設定'}
             </Link>
           </div>
 

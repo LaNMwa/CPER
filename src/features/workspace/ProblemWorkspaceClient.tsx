@@ -10,7 +10,11 @@ import type { CompilerProgress, RunResult, SampleCheckResult } from '@/features/
 import { getVerdictLabel, isValidSubmissionId } from '@/features/uva/uhunt';
 import { useCper } from '@/features/progress/CperProvider';
 import { renderSafeMarkdown } from '@/lib/markdown';
-import { STARTER_CPP17, type SelfPracticeStatus } from '@/lib/storage/idb';
+import {
+  STARTER_CPP17,
+  type SelfPracticeStatus,
+  type UvaSubmissionRecord,
+} from '@/lib/storage/idb';
 import { StatusBadge } from '@/components/StatusBadge';
 
 const CppMonacoEditor = dynamic(
@@ -33,15 +37,19 @@ const CppMonacoEditor = dynamic(
   }
 );
 
-type LeftTab = 'statement' | 'hints' | 'solution' | 'note';
+type LeftTab = 'statement' | 'pdf' | 'hints' | 'solution' | 'note';
 type MobilePane = 'problem' | 'code' | 'runner';
 
-interface RemoteJudgeStatus {
-  mode: 'disabled' | 'demo';
-  linked: boolean;
-  csrf: string;
-  jobs: Array<{ id: string; problem: string; status: string; official: boolean }>;
-  reason?: string;
+interface LiveUvaSubmissionState {
+  sid: number;
+  verdictId: number;
+  verdictText: string;
+  isPending: boolean;
+  runtimeMs: number;
+  languageText: string;
+  compileError: string | null;
+  pollCount: number;
+  message: string;
 }
 
 export function ProblemWorkspaceClient({
@@ -60,12 +68,17 @@ export function ProblemWorkspaceClient({
   const {
     theme,
     partition,
+    uvaDirect,
     notify,
     getProblemState,
     getWorkspace,
     updateWorkspace,
     resetWorkspaceCode,
     recordPracticeEvent,
+    loginDirectUva,
+    logoutDirectUva,
+    syncDirectUva,
+    upsertDirectSubmissionRecord,
     trackExactSubmission,
     getContest,
     getContestDraft,
@@ -93,7 +106,7 @@ export function ProblemWorkspaceClient({
   const [leftTab, setLeftTab] = useState<LeftTab>('statement');
   const [mobilePane, setMobilePane] = useState<MobilePane>('problem');
   const [isDesktop, setIsDesktop] = useState<boolean>(true);
-  const [splitPercent, setSplitPercent] = useState<number>(44);
+  const [splitPercent, setSplitPercent] = useState<number>(46);
   const [notePreview, setNotePreview] = useState<boolean>(false);
   const [confirmingReset, setConfirmingReset] = useState<boolean>(false);
 
@@ -108,16 +121,21 @@ export function ProblemWorkspaceClient({
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [sampleCheck, setSampleCheck] = useState<SampleCheckResult | null>(null);
 
-  // Exact Submission ID tracking state (FR-REMOTE-03)
+  // Direct In-Site UVa Login & Submission State
+  const [uvaUserForm, setUvaUserForm] = useState('');
+  const [uvaPassForm, setUvaPassForm] = useState('');
+  const [uvaAuthBusy, setUvaAuthBusy] = useState(false);
+  const [uvaAuthFeedback, setUvaAuthFeedback] = useState<string | null>(null);
+  const [uvaLangId, setUvaLangId] = useState<string>('5'); // Default: C++11 5.3.0
+  const [directSubmitting, setDirectSubmitting] = useState(false);
+  const [liveSub, setLiveSub] = useState<LiveUvaSubmissionState | null>(null);
+  const directPollAbortRef = useRef<AbortController | null>(null);
+
+  // Manual Submission ID fallback state
   const [sidInput, setSidInput] = useState('');
   const [trackingBusy, setTrackingBusy] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState('尚未查詢指定 Submission ID。');
   const trackAbortRef = useRef<AbortController | null>(null);
-
-  // Remote Judge status state (FR-EXT-01 / FR-REMOTE-01..02)
-  const [remoteStatus, setRemoteStatus] = useState<RemoteJudgeStatus | null>(null);
-  const [remoteMessage, setRemoteMessage] = useState<string>('正在檢查站內提交閘門狀態…');
-  const [remoteBusy, setRemoteBusy] = useState(false);
 
   // Contest live countdown in workspace header
   const [contestRemainingSec, setContestRemainingSec] = useState<number | null>(null);
@@ -142,6 +160,7 @@ export function ProblemWorkspaceClient({
     runnerRef.current = createBrowserCppRunner();
     return () => {
       runAbortRef.current?.abort();
+      directPollAbortRef.current?.abort();
       trackAbortRef.current?.abort();
       runnerRef.current?.dispose();
     };
@@ -167,41 +186,15 @@ export function ProblemWorkspaceClient({
 
   // Reset per-problem transient run output when switching problems
   useEffect(() => {
+    directPollAbortRef.current?.abort();
     setLeftTab('statement');
     setConfirmingReset(false);
     setRunResult(null);
     setSampleCheck(null);
+    setLiveSub(null);
     setSidInput('');
     setTrackingMessage('尚未查詢指定 Submission ID。');
   }, [problem.id]);
-
-  // Load /api/remote/status
-  const refreshRemoteStatus = useCallback(async () => {
-    if (problem.mapping_status !== 'exact') return;
-    try {
-      const res = await fetch('/api/remote/status', { cache: 'no-store' });
-      const data = (await res.json()) as RemoteJudgeStatus;
-      setRemoteStatus(data);
-      if (data.mode === 'demo') {
-        setRemoteMessage(
-          data.linked
-            ? '本機合成測試帳號已連結（不會向 UVa 發送密碼或程式碼，結果不計為正式 AC）。'
-            : '本機合成測試模式可用（僅測試站內工作流狀態機，非真實 UVa 提交）。'
-        );
-      } else {
-        setRemoteMessage(
-          data.reason ??
-            '正式站內代理提交受 G6 授權門檻保護預設停用（不蒐集 UVa 密碼）；請使用上方一鍵複製並開啟 UVa 官方專屬提交頁。'
-        );
-      }
-    } catch {
-      setRemoteMessage('正式站內代理提交預設停用；請使用上方 UVa 官方專屬提交頁。');
-    }
-  }, [problem.mapping_status]);
-
-  useEffect(() => {
-    void refreshRemoteStatus();
-  }, [refreshRemoteStatus]);
 
   const setSource = useCallback(
     (nextSource: string) => {
@@ -314,7 +307,7 @@ export function ProblemWorkspaceClient({
   const copyCodeToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(currentSource);
-      notify('已複製 C++17 程式碼至剪貼簿');
+      notify('已複製 C++ 程式碼至剪貼簿');
     } catch {
       const ta = document.createElement('textarea');
       ta.value = currentSource;
@@ -322,7 +315,7 @@ export function ProblemWorkspaceClient({
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      notify('已複製 C++17 程式碼');
+      notify('已複製 C++ 程式碼');
     }
   };
 
@@ -341,15 +334,281 @@ export function ProblemWorkspaceClient({
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   };
 
-  // Bounded polling for exact Submission ID (max 4 polls, 5s apart)
+  // Inline Direct UVa Login inside Workspace
+  const handleInlineUvaLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uvaUserForm.trim() || !uvaPassForm) {
+      setUvaAuthFeedback('請輸入您的 UVa 帳號與密碼。');
+      return;
+    }
+    setUvaAuthBusy(true);
+    setUvaAuthFeedback('正在連線至 onlinejudge.org 登入並同步紀錄…');
+    const res = await loginDirectUva(uvaUserForm.trim(), uvaPassForm);
+    setUvaPassForm('');
+    setUvaAuthFeedback(res.ok ? null : res.message);
+    setUvaAuthBusy(false);
+  };
+
+  // Poll UVa My Submissions for live verdict updates
+  const pollSubmissionUntilFinal = useCallback(
+    async (sid: number, uvaUid: number, username: string) => {
+      directPollAbortRef.current?.abort();
+      const controller = new AbortController();
+      directPollAbortRef.current = controller;
+
+      for (let attempt = 1; attempt <= 18; attempt++) {
+        if (controller.signal.aborted) return;
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, attempt === 1 ? 1800 : 2500);
+          controller.signal.addEventListener(
+            'abort',
+            () => {
+              clearTimeout(timer);
+              resolve();
+            },
+            { once: true }
+          );
+        });
+        if (controller.signal.aborted) return;
+
+        try {
+          const res = await fetch(`/api/uva/direct/verdict?sid=${sid}`, {
+            signal: controller.signal,
+            cache: 'no-store',
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            error?: string;
+            found?: boolean;
+            row?: {
+              verdictId: number;
+              verdictText: string;
+              isPending: boolean;
+              runtimeMs: number;
+              languageText: string;
+            };
+            record?: UvaSubmissionRecord;
+            compileError?: string | null;
+          };
+
+          if (!res.ok) {
+            setLiveSub((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    isPending: false,
+                    message: data.error ?? `查詢失敗（HTTP ${res.status}）`,
+                  }
+                : null
+            );
+            return;
+          }
+
+          if (!data.found || !data.row) {
+            setLiveSub((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    pollCount: attempt,
+                    message: `已送交 #${sid}，等待出現於 UVa My Submissions（第 ${attempt} 次查詢）…`,
+                  }
+                : null
+            );
+            continue;
+          }
+
+          if (data.record) {
+            upsertDirectSubmissionRecord(
+              { ...data.record, problemId: problem.id },
+              { username, uid: uvaUid }
+            );
+          }
+
+          const { verdictId, verdictText, isPending, runtimeMs, languageText } = data.row;
+          setLiveSub({
+            sid,
+            verdictId,
+            verdictText: verdictText || getVerdictLabel(verdictId),
+            isPending,
+            runtimeMs,
+            languageText,
+            compileError: data.compileError ?? null,
+            pollCount: attempt,
+            message: isPending
+              ? `UVa 判題進行中：${verdictText || 'In judge queue'}（第 ${attempt} 次自動更新）…`
+              : verdictId === 90
+                ? `恭喜通過！UVa 正式判定 Accepted（耗時 ${(runtimeMs / 1000).toFixed(3)} s）`
+                : `UVa 判題完成：${verdictText || getVerdictLabel(verdictId)}`,
+          });
+
+          if (!isPending) {
+            if (verdictId === 90) {
+              notify(`🎉 UVa ${problem.uva_number} Accepted!`);
+            } else {
+              notify(`UVa 判題結果：${verdictText}`);
+            }
+            return;
+          }
+        } catch {
+          if (controller.signal.aborted) return;
+        }
+      }
+
+      setLiveSub((prev) =>
+        prev && prev.isPending
+          ? {
+              ...prev,
+              isPending: false,
+              message: `UVa 評測佇列較忙碌（#${sid} 仍在排隊），可點擊下方「重新整理此筆判題狀態」繼續查詢。`,
+            }
+          : prev
+      );
+    },
+    [notify, problem.id, problem.uva_number, upsertDirectSubmissionRecord]
+  );
+
+  // Direct One-Click Submit to UVa!
+  const handleDirectSubmitToUva = async () => {
+    if (
+      directSubmitting ||
+      problem.mapping_status !== 'exact' ||
+      !problem.uva_number ||
+      !problem.uva_pid
+    ) {
+      return;
+    }
+    if (!currentSource.trim()) {
+      notify('程式碼不可為空白');
+      return;
+    }
+
+    setDirectSubmitting(true);
+    setLiveSub({
+      sid: 0,
+      verdictId: 20,
+      verdictText: 'Submitting…',
+      isPending: true,
+      runtimeMs: 0,
+      languageText: 'C++11',
+      compileError: null,
+      pollCount: 0,
+      message: `正在將程式碼直接送交至 UVa ${problem.uva_number}…`,
+    });
+
+    try {
+      const res = await fetch('/api/uva/direct/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uvaNumber: problem.uva_number,
+          uvaPid: problem.uva_pid,
+          source: currentSource,
+          languageId: uvaLangId,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        submissionId?: number;
+        uvaUid?: number;
+        uvaPid?: number;
+        username?: string;
+        message?: string;
+      };
+
+      if (!res.ok || !payload.ok || !payload.submissionId || !payload.uvaUid) {
+        setLiveSub({
+          sid: 0,
+          verdictId: 10,
+          verdictText: 'Submit Failed',
+          isPending: false,
+          runtimeMs: 0,
+          languageText: '',
+          compileError: null,
+          pollCount: 0,
+          message: payload.error ?? `送交失敗（HTTP ${res.status}）`,
+        });
+        return;
+      }
+
+      const sid = payload.submissionId;
+      const uid = payload.uvaUid;
+      const uname = payload.username ?? uvaDirect.username ?? 'uva_user';
+
+      upsertDirectSubmissionRecord(
+        {
+          submissionId: sid,
+          uvaUid: uid,
+          uvaPid: problem.uva_pid,
+          problemId: problem.id,
+          verdictId: 20,
+          runtimeMs: 0,
+          submittedAt: Date.now(),
+          languageId: Number(uvaLangId),
+          source: 'uva-direct',
+        },
+        { username: uname, uid }
+      );
+
+      setLiveSub({
+        sid,
+        verdictId: 20,
+        verdictText: 'In judge queue',
+        isPending: true,
+        runtimeMs: 0,
+        languageText: uvaLangId === '5' ? 'C++11' : '',
+        compileError: null,
+        pollCount: 0,
+        message: `已成功送達 UVa（Submission #${sid}），正在自動輪詢判題結果…`,
+      });
+      notify(`已送交 UVa #${sid}，等待判題中…`);
+
+      void pollSubmissionUntilFinal(sid, uid, uname);
+    } catch (err) {
+      setLiveSub({
+        sid: 0,
+        verdictId: 10,
+        verdictText: 'Network Error',
+        isPending: false,
+        runtimeMs: 0,
+        languageText: '',
+        compileError: null,
+        pollCount: 0,
+        message: err instanceof Error ? err.message : '網路連線失敗',
+      });
+    } finally {
+      setDirectSubmitting(false);
+    }
+  };
+
+  // Manual Submission ID fallback via uHunt
   const handleTrackSid = async () => {
     const trimmed = sidInput.trim();
     if (!isValidSubmissionId(trimmed)) {
       setTrackingMessage('請輸入有效的正整數 Submission ID（1–16 位數字）。');
       return;
     }
+
+    // Prefer direct UVa polling if user is logged into UVa directly!
+    if (uvaDirect.connected && uvaDirect.uvaUid && uvaDirect.username) {
+      const sid = Number(trimmed);
+      setLiveSub({
+        sid,
+        verdictId: 20,
+        verdictText: 'Checking…',
+        isPending: true,
+        runtimeMs: 0,
+        languageText: '',
+        compileError: null,
+        pollCount: 0,
+        message: `正在從 UVa My Submissions 查詢 #${sid}…`,
+      });
+      await pollSubmissionUntilFinal(sid, uvaDirect.uvaUid, uvaDirect.username);
+      return;
+    }
+
     if (!partition.uvaLink) {
-      setTrackingMessage('請先至「個人設定」連結公開 UVa username。');
+      setTrackingMessage('請先登入上方 UVa 帳號，或至設定頁連結公開 UVa username。');
       return;
     }
 
@@ -373,18 +632,12 @@ export function ProblemWorkspaceClient({
         if (controller.signal.aborted) return;
 
         if (r.state === 'not_found') {
-          setTrackingMessage(
-            `尚未在 uHunt 找到提交 #${sid}（可能尚未同步至 uHunt，或該 ID 不屬於帳號 ${partition.uvaLink.username} 與 UVa ${problem.uva_number}）。`
-          );
+          setTrackingMessage(`尚未找到提交 #${sid}。`);
         } else if (r.state === 'unknown') {
-          setTrackingMessage(
-            `收到未知評測代碼（verdict=${r.verdictId}），依規格保留 unknown 狀態且不計入 AC。`
-          );
+          setTrackingMessage(`未知評測代碼（verdict=${r.verdictId}）。`);
           break;
         } else {
-          setTrackingMessage(
-            `#${r.sid} · ${r.label}（${r.runtimeMs} ms）· uHunt 公開匯入紀錄`
-          );
+          setTrackingMessage(`#${r.sid} · ${r.label}（${r.runtimeMs} ms）`);
           if (r.state === 'final') break;
         }
 
@@ -401,15 +654,11 @@ export function ProblemWorkspaceClient({
             );
           });
           if (partition.uvaLink?.uid !== startUid) break;
-        } else {
-          setTrackingMessage((prev) => `${prev}；已完成 4 次輪詢上限，可稍後手動重試。`);
         }
       }
     } catch (err) {
       if (!controller.signal.aborted) {
-        setTrackingMessage(
-          `查詢失敗：${err instanceof Error ? err.message : String(err)}。既有紀錄已保留，絕不以其他提交替代。`
-        );
+        setTrackingMessage(`查詢失敗：${err instanceof Error ? err.message : String(err)}`);
       }
     } finally {
       setTrackingBusy(false);
@@ -439,48 +688,6 @@ export function ProblemWorkspaceClient({
     window.addEventListener('mouseup', onUp);
   };
 
-  // Remote Judge synthetic demo handlers (active only when CPER_REMOTE_JUDGE_MODE=demo_loopback)
-  const callRemoteApi = async (path: string, body?: Record<string, unknown>) => {
-    const res = await fetch(`/api/remote/${path}`, {
-      method: body ? 'POST' : 'GET',
-      credentials: 'same-origin',
-      headers: body
-        ? {
-            'Content-Type': 'application/json',
-            'X-CPER-CSRF': remoteStatus?.csrf ?? '',
-          }
-        : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const j = (await res.json()) as Record<string, unknown>;
-    if (!res.ok) throw new Error(String(j.error ?? `HTTP ${res.status}`));
-    return j;
-  };
-
-  const handleRemoteDemoSubmit = async () => {
-    if (!remoteStatus?.linked || remoteBusy || !problem.uva_number) return;
-    setRemoteBusy(true);
-    try {
-      const created = await callRemoteApi('submit', {
-        problem: String(problem.uva_number),
-        source: currentSource,
-        language: 'cpp11',
-      });
-      setRemoteMessage(`已建立本機合成測試工作 ${String(created.id)}（非真實 UVa 提交）。`);
-      await refreshRemoteStatus();
-      for (let i = 0; i < 4; i++) {
-        await new Promise((r) => setTimeout(r, 900));
-        const st = await callRemoteApi(`submissions/${encodeURIComponent(String(created.id))}`);
-        await refreshRemoteStatus();
-        if (st.status === 'DEMO_COMPLETE') break;
-      }
-    } catch (err) {
-      setRemoteMessage(err instanceof Error ? err.message : '本機測試請求失敗');
-    } finally {
-      setRemoteBusy(false);
-    }
-  };
-
   const problemSavedSubs = useMemo(
     () =>
       partition.uvaSubmissions
@@ -497,6 +704,8 @@ export function ProblemWorkspaceClient({
     return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
   };
 
+  const hasInlinePdf = problem.mapping_status === 'exact' && Boolean(problem.pdf_url);
+
   const renderLeftPanel = () => (
     <section className="cper-card space-y-4 h-full">
       {/* Problem Tabs (Hints, Solutions & Notes hidden during active mock contest per FR-EXAM-01) */}
@@ -509,6 +718,7 @@ export function ProblemWorkspaceClient({
         {(
           [
             ['statement', '題目與規格'],
+            ...(hasInlinePdf ? ([['pdf', '📄 原題 PDF 站內閱讀']] as const) : []),
             ...(!isContestActive
               ? ([
                   ['hints', '階段提示'],
@@ -535,7 +745,29 @@ export function ProblemWorkspaceClient({
         ))}
       </div>
 
-      {leftTab === 'statement' || isContestActive ? (
+      {leftTab === 'pdf' && hasInlinePdf ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span style={{ color: 'var(--muted)' }}>
+              直接內嵌自 UVa 官方題庫（免跳出視窗）
+            </span>
+            <a
+              href={problem.pdf_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold"
+            >
+              於新分頁放大開啟 PDF ↗
+            </a>
+          </div>
+          <iframe
+            src={`/api/uva/pdf/${encodeURIComponent(problem.id)}`}
+            title={`UVa ${problem.uva_number} 英文原題 PDF`}
+            className="w-full rounded-lg border"
+            style={{ height: '740px', borderColor: 'var(--line)', background: '#fff' }}
+          />
+        </div>
+      ) : leftTab === 'statement' || isContestActive ? (
         <div className="space-y-4 text-sm">
           {/* Tags & Official Links */}
           <div className="flex flex-wrap gap-1.5">
@@ -561,26 +793,27 @@ export function ProblemWorkspaceClient({
 
           <div className="cper-notice space-y-2">
             <div className="font-bold text-xs uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-              官方原題入口（未轉載受著作權保護之原文）
+              站內閱讀原題與官方資源（免頻繁切換視窗）
             </div>
             <div className="flex flex-wrap gap-2">
               {problem.mapping_status === 'exact' ? (
                 <>
+                  {hasInlinePdf && (
+                    <button
+                      type="button"
+                      onClick={() => setLeftTab('pdf')}
+                      className="cper-btn cper-btn-primary text-xs"
+                    >
+                      📄 站內直接展開 UVa {problem.uva_number} 英文原題 PDF
+                    </button>
+                  )}
                   <a
                     href={problem.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="cper-btn cper-btn-primary text-xs"
-                  >
-                    開啟 UVa {problem.uva_number} 題目頁 ↗
-                  </a>
-                  <a
-                    href={problem.pdf_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="cper-btn text-xs"
                   >
-                    開啟 UVa 英文題目 PDF ↗
+                    UVa 題目原頁 ↗
                   </a>
                   {problem.video_url && !isContestActive && (
                     <a
@@ -606,12 +839,12 @@ export function ProblemWorkspaceClient({
             </div>
           </div>
 
-          {/* Original Chinese Summary & Custom Verified Sample (hidden or shown clearly as draft) */}
+          {/* Original Chinese Summary & Custom Verified Sample */}
           {content && !isContestActive ? (
             <div className="space-y-3">
               <div className="cper-notice cper-notice-warn text-xs">
-                <strong>AI 離線原創摘要草稿（待人工審查 · 非官方原文）：</strong>
-                自製測資已通過 <code>clang++ -std=c++17</code> 獨立參考解交叉驗證。
+                <strong>中文快速導讀與自製驗證測資：</strong>
+                自製測資已通過 <code>clang++ -std=c++17</code> 獨立參考解交叉驗證；完整題敘請點上方「📄 原題 PDF 站內閱讀」。
               </div>
 
               <div>
@@ -659,11 +892,11 @@ export function ProblemWorkspaceClient({
             </div>
           ) : isContestActive ? (
             <div className="cper-notice text-xs">
-              模擬考進行期間預設隱藏中文題意摘要、階段提示、題解與既有評測結果，請點擊上方官方連結閱讀英文原題作答。
+              模擬考進行期間預設隱藏中文題意摘要、階段提示與題解；請點擊上方「📄 原題 PDF 站內閱讀」直接在站內閱讀英文原題作答。
             </div>
           ) : (
             <div className="text-xs" style={{ color: 'var(--muted)' }}>
-              此題尚未收錄離線中文摘要草稿；請透過上方官方連結閱讀英文原題，並於右側編輯器撰寫與執行自訂測資。
+              請點擊上方「📄 站內直接展開 UVa {problem.uva_number} 英文原題 PDF」直接閱讀完整題敘與官方範例測資，並於右側編輯器編譯測試及一鍵提交至 UVa。
             </div>
           )}
 
@@ -765,7 +998,7 @@ export function ProblemWorkspaceClient({
             />
           )}
           <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            自動保存於本機 IndexedDB 分區；登入會員後支援跨裝置版本同步。
+            自動保存於本機 IndexedDB 與 <code>data/local/user_store.json</code>。
           </p>
         </div>
       )}
@@ -776,7 +1009,7 @@ export function ProblemWorkspaceClient({
     <div className="cper-card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono font-bold text-sm">C++17 (Clang WASM)</span>
+          <span className="font-mono font-bold text-sm">C++ 編輯器 (WASM 測試 + UVa 直連提交)</span>
           <span className="text-xs" style={{ color: 'var(--muted)' }}>
             支援標準 STL 與 <code>&lt;bits/stdc++.h&gt;</code>
           </span>
@@ -863,7 +1096,7 @@ export function ProblemWorkspaceClient({
         <span style={{ color: 'var(--muted)' }}>
           {isContestMode
             ? '模擬考獨立草稿 · 自動保存於本機（重新整理不遺失）'
-            : '已啟用 1 秒內自動寫入與離頁保護 · 登出時自動清除私有會員快取'}
+            : '已啟用本機自動寫入（IndexedDB + 本機檔案備份）'}
         </span>
 
         {!isContestMode && (
@@ -896,7 +1129,7 @@ export function ProblemWorkspaceClient({
   const renderRunnerAndSubmitBlock = () => (
     <div className="cper-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold m-0">本機 WASM C++17 測資執行與比對</h2>
+        <h2 className="text-base font-bold m-0">1. 本機 WASM C++17 測資執行與比對</h2>
         <div className="flex items-center gap-2">
           {content && !isContestActive && (
             <button
@@ -925,7 +1158,7 @@ export function ProblemWorkspaceClient({
           <textarea
             id="workspace-stdin"
             rows={4}
-            placeholder="輸入測試資料…"
+            placeholder="貼上範例輸入或自訂測試資料…"
             value={currentStdin}
             onChange={(e) => setStdin(e.target.value)}
             className="cper-input w-full font-mono text-xs"
@@ -933,12 +1166,12 @@ export function ProblemWorkspaceClient({
         </div>
         <div>
           <label htmlFor="workspace-expected" className="block text-xs font-bold mb-1">
-            預期輸出（選填 · 僅正規化 CRLF）
+            預期輸出（選填 · 自動比對 Sample Passed / Failed）
           </label>
           <textarea
             id="workspace-expected"
             rows={4}
-            placeholder="填入預期輸出即可自動比對 Sample Passed / Failed…"
+            placeholder="填入預期輸出即可自動逐字元比對…"
             value={currentExpected}
             onChange={(e) => setExpected(e.target.value)}
             className="cper-input w-full font-mono text-xs"
@@ -954,7 +1187,7 @@ export function ProblemWorkspaceClient({
           onClick={() => void handleRun()}
           className="cper-btn cper-btn-primary text-sm px-4 py-2"
         >
-          {isRunning ? '編譯／執行中…' : '▷ Run C++17 (⌘/Ctrl+Enter)'}
+          {isRunning ? '編譯／執行中…' : '▷ Run C++17 測試 (⌘/Ctrl+Enter)'}
         </button>
 
         {isRunning && (
@@ -986,7 +1219,7 @@ export function ProblemWorkspaceClient({
         </div>
       )}
 
-      {/* Execution Result Display */}
+      {/* Local Execution Result Display */}
       {runResult && (
         <div
           data-testid="run-result-panel"
@@ -1028,7 +1261,7 @@ export function ProblemWorkspaceClient({
               {runResult.compileElapsedMs !== undefined
                 ? `編譯 ${runResult.compileElapsedMs} ms · `
                 : ''}
-              執行 {runResult.elapsedMs} ms（本機 WASM 參考耗時，非 UVa 時間）
+              執行 {runResult.elapsedMs} ms
             </span>
           </div>
 
@@ -1056,177 +1289,276 @@ export function ProblemWorkspaceClient({
               <pre className="cper-codebox m-0 text-xs">{runResult.stderr}</pre>
             </div>
           )}
-
-          {runResult.status === 'UNAVAILABLE' && (
-            <div className="text-xs">
-              本機備援指引：點擊上方「下載 .cpp」後，於終端機執行{' '}
-              <code>g++ -std=c++17 -O2 main.cpp -o main &amp;&amp; ./main &lt; input.txt</code>。
-            </div>
-          )}
         </div>
       )}
 
-      {/* Official UVa Submission Entry (FR-UVA-01) */}
-      <div className="pt-3 border-t space-y-2.5" style={{ borderColor: 'var(--line)' }}>
+      {/* 2. Direct In-Site UVa Submission & Live Verdict Block */}
+      <div className="pt-4 border-t space-y-3" style={{ borderColor: 'var(--line)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold m-0">正式評測入口（UVa Online Judge）</h3>
-            <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+            <h2 className="text-base font-bold m-0">
+              2. 🚀 站內直接繳交至 UVa Online Judge
+            </h2>
+            <p className="text-xs m-0 mt-0.5" style={{ color: 'var(--muted)' }}>
               {problem.mapping_status === 'exact'
-                ? `UVa 題號：${problem.uva_number}（內部 problemid=${problem.uva_pid}）· 自動複製程式碼並開啟官方提交頁`
-                : '此題為 CPE 變體題，無對應 UVa 公開提交頁，不計入 UVa AC'}
+                ? `對應 UVa ${problem.uva_number}（problemid=${problem.uva_pid}）· 免開啟 UVa 網頁，直接在站內送出並即時顯示判題結果`
+                : '此題為 CPE 獨立變體題，無對應公開 UVa 題號'}
             </p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap gap-2">
-          {problem.mapping_status === 'exact' && problem.submit_url ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
-                className="cper-btn cper-btn-primary text-xs"
-              >
-                複製程式碼並開啟 UVa {problem.uva_number} 專屬提交頁 ↗
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  void handleCopyAndOpenUva(
-                    'https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=25'
-                  )
-                }
-                className="cper-btn text-xs"
-              >
-                複製並開啟 UVa Quick Submit ↗
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void handleCopyAndOpenUva(problem.source_url)}
-              className="cper-btn text-xs"
-            >
-              複製程式碼並查看 CPE 官方頁面 ↗
-            </button>
+          {uvaDirect.connected && (
+            <span className="cper-tag text-xs">✓ UVa 已連線：{uvaDirect.username}</span>
           )}
         </div>
-      </div>
 
-      {/* Exact Submission ID Tracker (FR-REMOTE-03) */}
-      {problem.mapping_status === 'exact' && !isContestActive && (
-        <div className="pt-3 border-t space-y-2.5" style={{ borderColor: 'var(--line)' }}>
-          <h3 className="text-sm font-bold m-0">UVa 正式評測精確追蹤（Submission ID）</h3>
-          <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            於 UVa 完成手動提交後，輸入 My Submissions 顯示的 Submission ID；CPER 嚴格核對同一 UID、PID 與 SID（最多輪詢 4 次），絕不以鄰近提交冒充。
-          </p>
-
-          {partition.uvaLink ? (
-            <div className="text-xs">
-              目前連結公開帳號：<strong>{partition.uvaLink.username}</strong>（UID{' '}
-              {partition.uvaLink.uid} · 公開紀錄關聯非身分驗證）
-            </div>
-          ) : (
-            <div className="text-xs">
-              <Link href="/profile">請先前往「個人設定」連結公開 UVa username →</Link>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={16}
-              aria-label="UVa Submission ID"
-              placeholder="輸入該次提交的 Submission ID"
-              value={sidInput}
-              onChange={(e) => setSidInput(e.target.value)}
-              disabled={trackingBusy}
-              className="cper-input text-xs w-56"
-            />
-            <button
-              type="button"
-              disabled={!partition.uvaLink || trackingBusy}
-              onClick={() => void handleTrackSid()}
-              className="cper-btn text-xs"
-            >
-              {trackingBusy ? '查詢中…' : '查詢指定評測'}
-            </button>
-          </div>
-
-          <p role="status" className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            {trackingMessage}
-          </p>
-
-          {problemSavedSubs.length > 0 && (
-            <div className="space-y-1">
-              {problemSavedSubs.map((s) => (
-                <div
-                  key={s.submissionId}
-                  className="text-xs px-2.5 py-1.5 rounded-md"
-                  style={{ background: 'var(--bg-subtle)' }}
+        {problem.mapping_status === 'exact' ? (
+          uvaDirect.connected ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="UVa 提交語言"
+                  value={uvaLangId}
+                  onChange={(e) => setUvaLangId(e.target.value)}
+                  disabled={directSubmitting}
+                  className="cper-input text-xs py-2 px-2.5"
                 >
-                  #{s.submissionId} · <strong>{getVerdictLabel(s.verdictId)}</strong> ·{' '}
-                  {s.runtimeMs} ms · {new Date(s.submittedAt).toLocaleString('zh-TW')} · uHunt 公開紀錄
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                  {uvaDirect.languages.map((lang) => (
+                    <option key={lang.id} value={lang.id}>
+                      {lang.label}
+                    </option>
+                  ))}
+                </select>
 
-      {/* Station-in-Site Remote Judge Status Panel (FR-EXT-01, FR-REMOTE-01..02) */}
-      {problem.mapping_status === 'exact' && !isContestActive && (
-        <div className="pt-3 border-t space-y-2" style={{ borderColor: 'var(--line)' }}>
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold m-0">站內代理提交（Remote Judge · G6 狀態）</h3>
-            <span className="cper-tag cper-tag-subtle text-[11px]">
-              {remoteStatus?.mode === 'demo' ? '本機合成測試模式' : '正式代理預設停用'}
-            </span>
-          </div>
-          <p role="status" className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            {remoteMessage}
-          </p>
-
-          {remoteStatus?.mode === 'demo' && (
-            <div className="flex flex-wrap items-center gap-2">
-              {!remoteStatus.linked ? (
                 <button
                   type="button"
-                  onClick={async () => {
-                    await callRemoteApi('link', { demo: true });
-                    await refreshRemoteStatus();
-                  }}
-                  className="cper-btn text-xs"
+                  data-testid="direct-uva-submit-btn"
+                  disabled={directSubmitting}
+                  onClick={() => void handleDirectSubmitToUva()}
+                  className="cper-btn cper-btn-primary text-sm px-4 py-2 font-extrabold"
                 >
-                  連結本機合成測試帳號
+                  {directSubmitting
+                    ? '正在送交至 UVa…'
+                    : `🚀 站內一鍵繳交至 UVa ${problem.uva_number}`}
                 </button>
-              ) : (
+
+                <button
+                  type="button"
+                  onClick={() => void syncDirectUva()}
+                  className="cper-btn text-xs py-2 px-2.5"
+                >
+                  ↻ 同步紀錄
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void logoutDirectUva()}
+                  className="cper-btn text-xs py-2 px-2.5"
+                >
+                  切換帳號
+                </button>
+              </div>
+            </div>
+          ) : uvaDirect.enabled ? (
+            <form
+              onSubmit={handleInlineUvaLogin}
+              className="rounded-lg border p-3 space-y-2.5"
+              style={{ borderColor: 'var(--line)', background: 'var(--bg-subtle)' }}
+            >
+              <div className="text-xs font-bold">
+                首次使用請先登入您的 UVa 帳號（登入一次即可在所有題目一鍵繳交，密碼絕不寫入檔案）：
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  autoComplete="username"
+                  placeholder="UVa Username 帳號"
+                  value={uvaUserForm}
+                  onChange={(e) => setUvaUserForm(e.target.value)}
+                  disabled={uvaAuthBusy}
+                  className="cper-input text-xs w-44"
+                />
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="UVa Password 密碼"
+                  value={uvaPassForm}
+                  onChange={(e) => setUvaPassForm(e.target.value)}
+                  disabled={uvaAuthBusy}
+                  className="cper-input text-xs w-44"
+                />
+                <button
+                  type="submit"
+                  data-testid="inline-uva-login-btn"
+                  disabled={uvaAuthBusy}
+                  className="cper-btn cper-btn-primary text-xs py-1.5 px-3"
+                >
+                  {uvaAuthBusy ? '連線 UVa 中…' : '登入並啟用站內繳交'}
+                </button>
+              </div>
+              {uvaAuthFeedback && (
+                <div className="text-xs" style={{ color: 'var(--err-ink)' }}>
+                  {uvaAuthFeedback}
+                </div>
+              )}
+            </form>
+          ) : null
+        ) : null}
+
+        {/* Live Verdict Box */}
+        {liveSub && (
+          <div
+            data-testid="direct-uva-verdict-box"
+            className={`cper-notice space-y-2 ${
+              liveSub.isPending
+                ? 'cper-notice-warn'
+                : liveSub.verdictId === 90
+                  ? 'cper-notice-ok'
+                  : 'cper-notice-err'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong className="text-sm">
+                  {liveSub.sid > 0 ? `Submission #${liveSub.sid} · ` : ''}
+                  {liveSub.verdictText}
+                </strong>
+                {!liveSub.isPending && liveSub.sid > 0 && (
+                  <span className="text-xs font-mono">
+                    {(liveSub.runtimeMs / 1000).toFixed(3)} s
+                  </span>
+                )}
+              </div>
+
+              {liveSub.sid > 0 && uvaDirect.connected && uvaDirect.uvaUid && uvaDirect.username && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void pollSubmissionUntilFinal(
+                      liveSub.sid,
+                      uvaDirect.uvaUid!,
+                      uvaDirect.username!
+                    )
+                  }
+                  className="cper-btn text-xs py-1 px-2"
+                >
+                  ↻ 重新整理此筆判題狀態
+                </button>
+              )}
+            </div>
+
+            <div className="text-xs">{liveSub.message}</div>
+
+            {liveSub.compileError && (
+              <div>
+                <div className="text-xs font-bold mb-1">UVa 官方編譯錯誤訊息：</div>
+                <pre className="cper-codebox m-0 text-xs">{liveSub.compileError}</pre>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Recent UVa Submissions for this Problem */}
+        {!isContestActive && problemSavedSubs.length > 0 && (
+          <div className="space-y-1.5 pt-1">
+            <div className="text-xs font-bold" style={{ color: 'var(--muted)' }}>
+              此題近期 UVa 提交紀錄：
+            </div>
+            {problemSavedSubs.map((s) => (
+              <div
+                key={s.submissionId}
+                className="text-xs px-2.5 py-1.5 rounded-md flex flex-wrap items-center justify-between gap-2"
+                style={{ background: 'var(--bg-subtle)' }}
+              >
+                <span>
+                  #{s.submissionId} ·{' '}
+                  <strong
+                    style={{
+                      color:
+                        s.verdictId === 90
+                          ? 'var(--ok-ink)'
+                          : s.verdictId === 20
+                            ? 'var(--warn-ink)'
+                            : 'var(--err-ink)',
+                    }}
+                  >
+                    {getVerdictLabel(s.verdictId)}
+                  </strong>{' '}
+                  · {(s.runtimeMs / 1000).toFixed(3)} s
+                </span>
+                <span style={{ color: 'var(--muted)' }}>
+                  {new Date(s.submittedAt).toLocaleString('zh-TW')}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Secondary Manual Fallback Accordion */}
+        <details className="text-xs pt-1">
+          <summary className="cursor-pointer font-semibold" style={{ color: 'var(--muted)' }}>
+            備用方式：手動開啟 UVa 官方提交頁或以 Submission ID 查詢
+          </summary>
+          <div className="pt-2.5 space-y-2.5">
+            <div className="flex flex-wrap gap-2">
+              {problem.mapping_status === 'exact' && problem.submit_url ? (
                 <>
                   <button
                     type="button"
-                    disabled={remoteBusy}
-                    onClick={() => void handleRemoteDemoSubmit()}
+                    onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
                     className="cper-btn text-xs"
                   >
-                    送出合成測試工作（非真實評測）
+                    複製程式碼並開啟 UVa {problem.uva_number} 專屬提交頁 ↗
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      await callRemoteApi('disconnect', {});
-                      await refreshRemoteStatus();
-                    }}
+                    onClick={() =>
+                      void handleCopyAndOpenUva(
+                        'https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=25'
+                      )
+                    }
                     className="cper-btn text-xs"
                   >
-                    解除測試連結
+                    複製並開啟 UVa Quick Submit ↗
                   </button>
                 </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAndOpenUva(problem.source_url)}
+                  className="cper-btn text-xs"
+                >
+                  複製程式碼並查看 CPE 官方頁面 ↗
+                </button>
               )}
             </div>
-          )}
-        </div>
-      )}
+
+            {problem.mapping_status === 'exact' && !isContestActive && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={16}
+                  aria-label="UVa Submission ID"
+                  placeholder="輸入 Submission ID 查詢"
+                  value={sidInput}
+                  onChange={(e) => setSidInput(e.target.value)}
+                  disabled={trackingBusy}
+                  className="cper-input text-xs w-48"
+                />
+                <button
+                  type="button"
+                  disabled={trackingBusy}
+                  onClick={() => void handleTrackSid()}
+                  className="cper-btn text-xs"
+                >
+                  {trackingBusy ? '查詢中…' : '查詢該筆提交'}
+                </button>
+                <span style={{ color: 'var(--muted)' }}>{trackingMessage}</span>
+              </div>
+            )}
+          </div>
+        </details>
+      </div>
     </div>
   );
 
@@ -1351,9 +1683,9 @@ export function ProblemWorkspaceClient({
           >
             {(
               [
-                ['problem', '題目資訊'],
-                ['code', 'C++17 程式'],
-                ['runner', '測資與提交'],
+                ['problem', '題目與 PDF'],
+                ['code', 'C++ 程式'],
+                ['runner', '測試與繳交 UVa'],
               ] as const
             ).map(([key, label]) => (
               <button

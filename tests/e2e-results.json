@@ -103,7 +103,10 @@
       "command": "npx next start -p 3101 -H 127.0.0.1",
       "url": "http://127.0.0.1:3101",
       "reuseExistingServer": false,
-      "timeout": 60000
+      "timeout": 60000,
+      "env": {
+        "CPER_DISABLE_DISK_STORE": "1"
+      }
     }
   },
   "suites": [
@@ -136,12 +139,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1449,
+                      "duration": 1192,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-02T15:20:55.391Z",
+                      "startTime": "2026-12-03T06:13:39.596Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -170,12 +173,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 14156,
+                      "duration": 14271,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-02T15:20:57.080Z",
+                      "startTime": "2026-12-03T06:13:41.038Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -204,12 +207,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1767,
+                      "duration": 1367,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-02T15:21:11.242Z",
+                      "startTime": "2026-12-03T06:13:55.314Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -221,6 +224,40 @@
               "file": "cper.spec.ts",
               "line": 130,
               "column": 3
+            },
+            {
+              "title": "supports in-site UVa login, one-click direct submission, live verdict polling, and UVa AC status update",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4979,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-03T06:13:56.686Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a59caa7c9492a2a6a1a1-80da8741adc5f37c5e0d",
+              "file": "cper.spec.ts",
+              "line": 182,
+              "column": 3
             }
           ]
         }
@@ -229,9 +266,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-02T15:20:54.067Z",
-    "duration": 19069.967999999997,
-    "expected": 3,
+    "startTime": "2026-12-03T06:13:38.359Z",
+    "duration": 23367.878,
+    "expected": 4,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

@@ -16,11 +16,15 @@ export function ProfileClient({
     syncState,
     lastCloudSyncError,
     partition,
+    uvaDirect,
     notify,
     signInWithGitHub,
     signOut,
     flushCloudSyncNow,
     resolveConflict,
+    loginDirectUva,
+    logoutDirectUva,
+    syncDirectUva,
     linkAndSyncUva,
     unlinkUva,
     exportCurrentDataJson,
@@ -28,6 +32,13 @@ export function ProfileClient({
     deleteMemberAccount,
   } = useCper();
 
+  // Direct UVa login form state
+  const [directUser, setDirectUser] = useState(partition.uvaLink?.username ?? '');
+  const [directPass, setDirectPass] = useState('');
+  const [directBusy, setDirectBusy] = useState(false);
+  const [directFeedback, setDirectFeedback] = useState<string | null>(null);
+
+  // Public uHunt read-only fallback state
   const [uvaInput, setUvaInput] = useState(partition.uvaLink?.username ?? '');
   const [uvaBusy, setUvaBusy] = useState(false);
   const [uvaFeedback, setUvaFeedback] = useState<string | null>(null);
@@ -35,6 +46,28 @@ export function ProfileClient({
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDirectLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!directUser.trim() || !directPass) {
+      setDirectFeedback('請輸入您的 UVa 帳號與密碼。');
+      return;
+    }
+    setDirectBusy(true);
+    setDirectFeedback('正在直接連線至 onlinejudge.org 登入並同步您的解題紀錄…');
+    const res = await loginDirectUva(directUser.trim(), directPass);
+    setDirectPass('');
+    setDirectFeedback(res.message);
+    setDirectBusy(false);
+  };
+
+  const handleDirectResync = async () => {
+    setDirectBusy(true);
+    setDirectFeedback('正在從 onlinejudge.org 同步最新已解題目與提交狀態…');
+    const res = await syncDirectUva();
+    setDirectFeedback(res.message);
+    setDirectBusy(false);
+  };
 
   const handleUvaSync = async () => {
     const trimmed = uvaInput.trim();
@@ -46,7 +79,7 @@ export function ProfileClient({
       partition.uvaLink &&
       partition.uvaLink.username.toLowerCase() !== trimmed.toLowerCase() &&
       !window.confirm(
-        `確定將連結帳號由「${partition.uvaLink.username}」更換為「${trimmed}」？舊帳號的公開匯入紀錄將被替換，避免跨帳號混計 AC。`
+        `確定將連結帳號由「${partition.uvaLink.username}」更換為「${trimmed}」？舊帳號的匯入紀錄將被替換，避免跨帳號混計 AC。`
       )
     ) {
       return;
@@ -88,7 +121,7 @@ export function ProfileClient({
     a.download = `cper-data-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(u), 500);
-    notify('已匯出目前工作區 JSON 資料');
+    notify('已匯出本機工作區 JSON 備份');
   };
 
   const savedFavoritesAndNotes = Object.values(partition.workspaces).filter(
@@ -99,23 +132,20 @@ export function ProfileClient({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          個人設定、同步與帳號管理
+          UVa 站內直連與本機資料管理
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
-          管理 GitHub 會員登入、跨裝置同步衝突、公開 UVa 帳號關聯、收藏筆記與資料匯出／刪除。
+          登入您的 UVa Online Judge 帳號後，即可直接在 CPER 站內閱讀原題 PDF、編譯測試 C++ 並一鍵繳交至 UVa 取得即時判題結果；所有草稿、筆記與解題紀錄均自動儲存於本機資料庫。
         </p>
       </div>
 
-      {/* Conflict Resolution Panel (FR-SYNC-01) */}
+      {/* Conflict Resolution Panel (if any) */}
       {partition.conflicts.length > 0 && (
         <section className="cper-card space-y-4 border-2" style={{ borderColor: 'var(--warn-border)' }}>
           <div>
             <h2 className="text-lg font-bold m-0">
-              跨裝置草稿／筆記版本衝突（共 {partition.conflicts.length} 筆待確認）
+              草稿／筆記版本衝突（共 {partition.conflicts.length} 筆待確認）
             </h2>
-            <p className="text-xs m-0 mt-1" style={{ color: 'var(--muted)' }}>
-              系統已同時完整保留本機版本與雲端版本，請逐筆選擇要採用的版本：
-            </p>
           </div>
 
           {partition.conflicts.map((conf) => {
@@ -136,32 +166,15 @@ export function ProfileClient({
                       onClick={() => void resolveConflict(conf.id, 'keep_local')}
                       className="cper-btn cper-btn-primary text-xs"
                     >
-                      保留本機版本並同步
+                      保留本機版本
                     </button>
                     <button
                       type="button"
                       onClick={() => void resolveConflict(conf.id, 'keep_remote')}
                       className="cper-btn text-xs"
                     >
-                      採用雲端版本（Rev {conf.remoteRevision}）
+                      採用遠端版本（Rev {conf.remoteRevision}）
                     </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <div className="text-xs font-bold mb-1">本機草稿版本：</div>
-                    <pre className="cper-codebox text-xs max-h-44 overflow-y-auto m-0">
-                      {conf.localSource}
-                    </pre>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold mb-1">
-                      雲端現有版本（Revision {conf.remoteRevision}）：
-                    </div>
-                    <pre className="cper-codebox text-xs max-h-44 overflow-y-auto m-0">
-                      {conf.remoteSource}
-                    </pre>
                   </div>
                 </div>
               </div>
@@ -171,131 +184,110 @@ export function ProfileClient({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* GitHub OAuth & Cloud Sync (FR-AUTH-01, FR-SYNC-01) */}
-        <section className="cper-card space-y-3">
-          <h2 className="text-lg font-bold m-0">會員登入與跨裝置同步（GitHub OAuth）</h2>
+        {/* Primary Card: Direct UVa Online Judge Login & One-Click In-Site Submission */}
+        <section className="cper-card space-y-3 border-2" style={{ borderColor: 'var(--accent)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold m-0">🚀 UVa Online Judge 站內直連登入</h2>
+            <span className="cper-tag text-xs">
+              {uvaDirect.connected ? `已連線：${uvaDirect.username}` : '本機直連模式'}
+            </span>
+          </div>
 
-          {user ? (
+          <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+            連線至 <code>onlinejudge.org</code> 後，可在每一題工作區直接點擊「站內一鍵繳交至 UVa」並即時查看 Accepted / Wrong Answer / Compile Error 結果，同時自動匯入您在 UVa 官網的歷來 AC 紀錄（不依賴 uHunt API）。密碼僅用於向 UVa 取得當次連線 Cookie，絕不寫入硬碟或資料庫。
+          </p>
+
+          {uvaDirect.connected ? (
             <div className="space-y-3">
               <div className="cper-notice cper-notice-ok text-xs">
-                已登入會員：<strong>{user.userName ?? user.email ?? user.id}</strong> · 同步狀態：
-                <strong>{syncState}</strong>
-                {lastCloudSyncError ? `（錯誤：${lastCloudSyncError}）` : ''}
+                目前已連上 UVa 官網帳號：<strong>{uvaDirect.username}</strong> · 已同步{' '}
+                <strong>{partition.uvaSubmissions.length}</strong> 筆評測／AC 紀錄。
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => void flushCloudSyncNow()}
+                  disabled={directBusy}
+                  onClick={() => void handleDirectResync()}
                   className="cper-btn cper-btn-primary text-xs"
                 >
-                  立即同步雲端資料
+                  {directBusy ? '同步中…' : '↻ 立即從 UVa 官網同步最新紀錄'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => void signOut()}
+                  disabled={directBusy}
+                  onClick={() => void logoutDirectUva()}
                   className="cper-btn text-xs"
                 >
-                  登出（清除此裝置會員快取）
+                  登出 UVa 直連連線
                 </button>
               </div>
             </div>
-          ) : supabaseEnabled ? (
-            <div className="space-y-3">
-              <p className="text-sm m-0" style={{ color: 'var(--muted)' }}>
-                訪客不需登入即可完整練習。登入 GitHub 後可跨裝置同步草稿、Markdown 筆記、收藏與模擬考紀錄。
-              </p>
-              <button
-                type="button"
-                onClick={() => void signInWithGitHub()}
-                className="cper-btn cper-btn-primary text-sm"
-              >
-                使用 GitHub 帳號登入 →
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              <div className="cper-notice cper-notice-warn text-xs">
-                <strong>本機訪客模式（尚未設定 Supabase 環境變數）：</strong>
-                GitHub OAuth 與 PostgreSQL RLS 程式碼及遷移檔已完整實作，待於 <code>.env.local</code> 填入{' '}
-                <code>NEXT_PUBLIC_SUPABASE_URL</code> 與 <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> 後自動啟用。本站絕不偽造假登入狀態。
+          ) : uvaDirect.enabled ? (
+            <form onSubmit={handleDirectLogin} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  autoComplete="username"
+                  placeholder="UVa Username 帳號"
+                  value={directUser}
+                  onChange={(e) => setDirectUser(e.target.value)}
+                  disabled={directBusy}
+                  className="cper-input text-sm"
+                />
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="UVa Password 密碼"
+                  value={directPass}
+                  onChange={(e) => setDirectPass(e.target.value)}
+                  disabled={directBusy}
+                  className="cper-input text-sm"
+                />
               </div>
-              <button type="button" disabled className="cper-btn text-xs">
-                使用 GitHub 登入（需設定 Supabase 環境變數）
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={directBusy}
+                  className="cper-btn cper-btn-primary text-xs px-4 py-2"
+                >
+                  {directBusy ? '連線登入 UVa 中…' : '登入 UVa 並同步解題紀錄'}
+                </button>
+                <a
+                  href="https://onlinejudge.org/index.php?option=com_comprofiler&task=registers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs"
+                >
+                  還沒有 UVa 帳號？前往官網免費註冊 ↗
+                </a>
+              </div>
+            </form>
+          ) : (
+            <div className="cper-notice text-xs">
+              請透過 <code>http://localhost:3000</code> 開啟本機伺服器以啟用 UVa 官網直連提交功能。
             </div>
+          )}
+
+          {directFeedback && (
+            <p role="status" className="text-xs m-0 font-medium" style={{ color: 'var(--accent)' }}>
+              {directFeedback}
+            </p>
           )}
         </section>
 
-        {/* UVa Public Username Link & Read-Only Sync (FR-UVA-02, FR-UVA-03) */}
+        {/* Local Storage & JSON Backup */}
         <section className="cper-card space-y-3">
-          <h2 className="text-lg font-bold m-0">UVa 公開帳號關聯與評測同步</h2>
+          <h2 className="text-lg font-bold m-0">💾 本機資料庫與 JSON 備份</h2>
           <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            查詢 uHunt 公開唯讀紀錄以統計 AC 與模擬考時間窗得分。
-            <strong>公開 username 關聯不等於所有權驗證，本站絕不索取 UVa 密碼。</strong>
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            <input
-              type="text"
-              aria-label="UVa 公開帳號名稱"
-              placeholder="輸入公開 UVa username"
-              maxLength={64}
-              value={uvaInput}
-              onChange={(e) => setUvaInput(e.target.value)}
-              className="cper-input flex-1 min-w-[180px]"
-            />
-            <button
-              type="button"
-              data-testid="uva-sync-btn"
-              disabled={uvaBusy}
-              onClick={() => void handleUvaSync()}
-              className="cper-btn cper-btn-primary text-xs"
-            >
-              {uvaBusy ? '同步中…' : '連結／同步公開紀錄'}
-            </button>
-            {partition.uvaLink && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm('確定解除 UVa 公開帳號連結並清除已匯入之評測紀錄？')) {
-                    void unlinkUva();
-                    setUvaInput('');
-                    setUvaFeedback(null);
-                  }
-                }}
-                className="cper-btn text-xs"
-              >
-                解除連結
-              </button>
-            )}
-          </div>
-
-          <p
-            role="status"
-            data-testid="uva-sync-status"
-            className="text-xs m-0"
-            style={{ color: 'var(--muted)' }}
-          >
-            {uvaFeedback ??
-              (partition.uvaLink
-                ? `已連結：${partition.uvaLink.username}（UID ${partition.uvaLink.uid}）· 共 ${partition.uvaSubmissions.length} 筆公開紀錄 · 上次同步：${partition.uvaLink.lastSyncAt ? new Date(partition.uvaLink.lastSyncAt).toLocaleString('zh-TW') : '無'}`
-                : '尚未連結公開 UVa username。')}
-          </p>
-        </section>
-
-        {/* Data Portability & Deletion (FR-ADMIN-02) */}
-        <section className="cper-card space-y-3">
-          <h2 className="text-lg font-bold m-0">資料可攜與清除（FR-ADMIN-02）</h2>
-          <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            隨時將您的程式草稿、個人筆記、收藏、模擬考與同步紀錄匯出為標準 JSON 備份（不含任何內部 token 或密鑰）。
+            您的程式碼草稿、自訂測資、個人筆記、收藏、模擬考與 UVa 紀錄皆自動雙重保存於<strong>瀏覽器 IndexedDB</strong> 與專案本機檔案 <code>data/local/user_store.json</code>，無須額外架設外部資料庫即可離線保存。
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void handleExportJson()}
-              className="cper-btn text-xs"
+              className="cper-btn cper-btn-primary text-xs"
             >
-              匯出個人資料 JSON
+              匯出本機資料 JSON 備份
             </button>
 
             <button
@@ -303,7 +295,7 @@ export function ProfileClient({
               onClick={() => {
                 if (
                   window.confirm(
-                    '確定清除此瀏覽器內的訪客本機資料？建議先點擊「匯出個人資料 JSON」備份。'
+                    '確定清除本機儲存資料？建議先點擊「匯出本機資料 JSON 備份」。'
                   )
                 ) {
                   void clearLocalGuestData();
@@ -311,50 +303,15 @@ export function ProfileClient({
               }}
               className="cper-btn cper-btn-danger text-xs"
             >
-              清除訪客本機資料
+              清除本機資料
             </button>
           </div>
-
-          {user && (
-            <div className="pt-3 border-t space-y-2" style={{ borderColor: 'var(--line)' }}>
-              <div className="text-xs font-bold" style={{ color: 'var(--err-ink)' }}>
-                危險操作：永久刪除會員雲端帳號與所有私有資料
-              </div>
-              <div className="flex flex-wrap gap-2 items-center">
-                <input
-                  type="text"
-                  placeholder="輸入 DELETE_MY_ACCOUNT 確認"
-                  value={deleteConfirmText}
-                  onChange={(e) => setDeleteConfirmText(e.target.value)}
-                  className="cper-input text-xs w-56"
-                />
-                <button
-                  type="button"
-                  disabled={deleteConfirmText !== 'DELETE_MY_ACCOUNT' || deletingAccount}
-                  onClick={async () => {
-                    setDeletingAccount(true);
-                    const r = await deleteMemberAccount();
-                    if (!r.ok) setDeleteError(r.message);
-                    setDeletingAccount(false);
-                  }}
-                  className="cper-btn cper-btn-danger text-xs"
-                >
-                  {deletingAccount ? '刪除中…' : '確認永久刪除帳號'}
-                </button>
-              </div>
-              {deleteError && (
-                <p className="text-xs m-0" style={{ color: 'var(--err-ink)' }}>
-                  {deleteError}
-                </p>
-              )}
-            </div>
-          )}
         </section>
 
         {/* Bookmarks & Notes Quick Index */}
         <section className="cper-card space-y-3">
           <h2 className="text-lg font-bold m-0">
-            收藏與筆記題目（共 {savedFavoritesAndNotes.length} 題）
+            ★ 收藏與筆記題目（共 {savedFavoritesAndNotes.length} 題）
           </h2>
           {savedFavoritesAndNotes.length === 0 ? (
             <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
@@ -390,7 +347,132 @@ export function ProfileClient({
             </div>
           )}
         </section>
+
+        {/* Read-Only Public uHunt Lookup (kept available & tested) */}
+        <section className="cper-card space-y-3">
+          <h2 className="text-lg font-bold m-0">uHunt 公開唯讀紀錄查詢（免密碼備援）</h2>
+          <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+            若僅需以公開帳號名稱查詢 uHunt 歷史紀錄可使用此處（註：若 uHunt 上游維護回傳 502，請直接使用左方「UVa 站內直連登入」即可直接自 UVa 官網同步）。
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              aria-label="UVa 公開帳號名稱"
+              placeholder="輸入公開 UVa username"
+              maxLength={64}
+              value={uvaInput}
+              onChange={(e) => setUvaInput(e.target.value)}
+              className="cper-input flex-1 min-w-[180px]"
+            />
+            <button
+              type="button"
+              data-testid="uva-sync-btn"
+              disabled={uvaBusy}
+              onClick={() => void handleUvaSync()}
+              className="cper-btn text-xs"
+            >
+              {uvaBusy ? '同步中…' : '查詢 uHunt 公開紀錄'}
+            </button>
+            {partition.uvaLink && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('確定解除 UVa 帳號關聯並清除已匯入之評測紀錄？')) {
+                    void unlinkUva();
+                    setUvaInput('');
+                    setUvaFeedback(null);
+                  }
+                }}
+                className="cper-btn text-xs"
+              >
+                清除同步紀錄
+              </button>
+            )}
+          </div>
+
+          <p
+            role="status"
+            data-testid="uva-sync-status"
+            className="text-xs m-0"
+            style={{ color: 'var(--muted)' }}
+          >
+            {uvaFeedback ??
+              (partition.uvaLink
+                ? `目前記錄帳號：${partition.uvaLink.username}（UID ${partition.uvaLink.uid}）· 共 ${partition.uvaSubmissions.length} 筆紀錄 · 狀態：${partition.uvaLink.lastSyncStatus}`
+                : '尚未連結 UVa 帳號。')}
+          </p>
+        </section>
       </div>
+
+      {/* Optional Cloud Sync Accordion (collapsed by default for simplicity) */}
+      <details className="cper-card">
+        <summary className="cursor-pointer font-bold text-sm">
+          進階選用功能：跨裝置雲端同步（GitHub OAuth / Supabase · 本地專題模式可略過）
+        </summary>
+        <div className="pt-3 mt-3 border-t space-y-3 text-xs" style={{ borderColor: 'var(--line)' }}>
+          {user ? (
+            <div className="space-y-2">
+              <div>
+                已登入雲端會員：<strong>{user.userName ?? user.email ?? user.id}</strong>（狀態：{syncState}
+                {lastCloudSyncError ? ` · ${lastCloudSyncError}` : ''}）
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void flushCloudSyncNow()}
+                  className="cper-btn cper-btn-primary text-xs"
+                >
+                  立即同步雲端
+                </button>
+                <button type="button" onClick={() => void signOut()} className="cper-btn text-xs">
+                  登出雲端帳號
+                </button>
+              </div>
+              <div className="pt-2 flex flex-wrap gap-2 items-center">
+                <input
+                  type="text"
+                  placeholder="輸入 DELETE_MY_ACCOUNT 刪除雲端帳號"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  className="cper-input text-xs w-64"
+                />
+                <button
+                  type="button"
+                  disabled={deleteConfirmText !== 'DELETE_MY_ACCOUNT' || deletingAccount}
+                  onClick={async () => {
+                    setDeletingAccount(true);
+                    const r = await deleteMemberAccount();
+                    if (!r.ok) setDeleteError(r.message);
+                    setDeletingAccount(false);
+                  }}
+                  className="cper-btn cper-btn-danger text-xs"
+                >
+                  永久刪除雲端資料
+                </button>
+                {deleteError && <span style={{ color: 'var(--err-ink)' }}>{deleteError}</span>}
+              </div>
+            </div>
+          ) : supabaseEnabled ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <span style={{ color: 'var(--muted)' }}>
+                若需在多台電腦同步草稿，可選用 GitHub 登入：
+              </span>
+              <button
+                type="button"
+                onClick={() => void signInWithGitHub()}
+                className="cper-btn text-xs"
+              >
+                使用 GitHub 帳號登入 →
+              </button>
+            </div>
+          ) : (
+            <p className="m-0" style={{ color: 'var(--muted)' }}>
+              目前採用純本地資料庫模式（IndexedDB + <code>data/local/user_store.json</code>），無須設定雲端環境變數即可完整運作。日後若欲擴充雲端同步，再於 <code>.env.local</code> 設定 Supabase 即可。
+            </p>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

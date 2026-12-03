@@ -24,5 +24,8 @@ export default defineConfig({
     url: 'http://127.0.0.1:3101',
     reuseExistingServer: false,
     timeout: 60_000,
+    env: {
+      CPER_DISABLE_DISK_STORE: '1',
+    },
   },
 });

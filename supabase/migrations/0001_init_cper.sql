@@ -1,10 +1,15 @@
--- CPER v0.3.0 — Production PostgreSQL Schema & Row-Level Security (docs/DATABASE.md)
--- Enforces strict per-user isolation (auth.uid() = user_id), prevents client-side uva_submissions forgery,
--- enforces composite contest ownership, and provides atomic revision CAS workspace updates.
+-- CPER v0.3.1 — Production PostgreSQL Schema & Row-Level Security (docs/DATABASE.md)
+-- Follows Supabase Postgres Best Practices:
+--   1) Cached `(select auth.uid()) = user_id` InitPlan + explicit `to authenticated` target roles
+--   2) Explicit `using` + `with check` on all write policies to prevent user_id reassignment
+--   3) `private` unexposed schema + `set search_path = ''` for SECURITY DEFINER auth trigger
+--   4) Foreign-key indexes on every FK column for fast JOINs and ON DELETE CASCADE
+--   5) Client-side `uva_submissions` INSERT/UPDATE strictly blocked to prevent AC forgery
 
 create extension if not exists pgcrypto;
+create schema if not exists private;
 
--- 1. Canonical Problem Index (public read, trusted maintainer/service-role write only)
+-- 1. Canonical Problem Index (public read for anon & authenticated, service-role write only)
 create table if not exists public.problem_index (
   id text primary key,
   uva_pid integer,
@@ -24,9 +29,9 @@ create unique index if not exists idx_problem_index_exact_uva_number
 
 alter table public.problem_index enable row level security;
 
-drop policy if exists "problem_index_public_read" on public.problem_index;
 create policy "problem_index_public_read"
   on public.problem_index for select
+  to anon, authenticated
   using (true);
 
 -- 2. Member Profiles
@@ -40,18 +45,18 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
-drop policy if exists "profiles_owner_all" on public.profiles;
 create policy "profiles_owner_all"
   on public.profiles for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
--- Auto-create profile row on GitHub OAuth signup
-create or replace function public.handle_new_auth_user()
+-- Auto-create profile row on OAuth signup (kept in unexposed `private` schema)
+create or replace function private.handle_new_auth_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   insert into public.profiles (user_id, display_name)
@@ -64,10 +69,9 @@ begin
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute function public.handle_new_auth_user();
+  for each row execute function private.handle_new_auth_user();
 
 -- 3. Public UVa Username Association (association != ownership verification)
 create table if not exists public.uva_links (
@@ -82,15 +86,26 @@ create table if not exists public.uva_links (
 
 alter table public.uva_links enable row level security;
 
-drop policy if exists "uva_links_owner_select" on public.uva_links;
 create policy "uva_links_owner_select"
   on public.uva_links for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
-drop policy if exists "uva_links_owner_delete" on public.uva_links;
+create policy "uva_links_owner_insert"
+  on public.uva_links for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "uva_links_owner_update"
+  on public.uva_links for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
 create policy "uva_links_owner_delete"
   on public.uva_links for delete
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 -- 4. Per-Problem Member Workspaces (source code, Markdown notes, bookmarks, self-status, revision CAS)
 create table if not exists public.workspaces (
@@ -106,13 +121,16 @@ create table if not exists public.workspaces (
   primary key (user_id, problem_id)
 );
 
+create index if not exists idx_workspaces_problem_id
+  on public.workspaces (problem_id);
+
 alter table public.workspaces enable row level security;
 
-drop policy if exists "workspaces_owner_all" on public.workspaces;
 create policy "workspaces_owner_all"
   on public.workspaces for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- 5. Preserved Conflicting Workspace Drafts (FR-SYNC-01)
 create table if not exists public.workspace_conflicts (
@@ -129,13 +147,16 @@ create table if not exists public.workspace_conflicts (
 create index if not exists idx_workspace_conflicts_user
   on public.workspace_conflicts (user_id, created_at desc);
 
+create index if not exists idx_workspace_conflicts_problem_id
+  on public.workspace_conflicts (problem_id);
+
 alter table public.workspace_conflicts enable row level security;
 
-drop policy if exists "workspace_conflicts_owner_all" on public.workspace_conflicts;
 create policy "workspace_conflicts_owner_all"
   on public.workspace_conflicts for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- 6. Public Imported UVa Submissions
 -- Strict security: Ordinary authenticated browser clients may ONLY SELECT/DELETE their own rows;
@@ -160,19 +181,22 @@ create index if not exists idx_uva_submissions_user_time
 create index if not exists idx_uva_submissions_user_prob_verdict
   on public.uva_submissions (user_id, problem_id, verdict_id);
 
+create index if not exists idx_uva_submissions_problem_id
+  on public.uva_submissions (problem_id);
+
 alter table public.uva_submissions enable row level security;
 
-drop policy if exists "uva_submissions_owner_select" on public.uva_submissions;
 create policy "uva_submissions_owner_select"
   on public.uva_submissions for select
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
-drop policy if exists "uva_submissions_owner_delete" on public.uva_submissions;
 create policy "uva_submissions_owner_delete"
   on public.uva_submissions for delete
-  using (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
--- 7. Practice Activity Events (no test stdout stored; 90-day / 2,000-row retention policy)
+-- 7. Practice Activity Events
 create table if not exists public.practice_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -184,13 +208,16 @@ create table if not exists public.practice_events (
 create index if not exists idx_practice_events_user_time
   on public.practice_events (user_id, occurred_at desc);
 
+create index if not exists idx_practice_events_problem_id
+  on public.practice_events (problem_id);
+
 alter table public.practice_events enable row level security;
 
-drop policy if exists "practice_events_owner_all" on public.practice_events;
 create policy "practice_events_owner_all"
   on public.practice_events for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- 8. Mock Contest Sessions
 create table if not exists public.contest_sessions (
@@ -213,11 +240,11 @@ create index if not exists idx_contest_sessions_user_start
 
 alter table public.contest_sessions enable row level security;
 
-drop policy if exists "contest_sessions_owner_all" on public.contest_sessions;
 create policy "contest_sessions_owner_all"
   on public.contest_sessions for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- 9. Mock Contest Drafts (composite FK guarantees draft owner == session owner)
 create table if not exists public.contest_drafts (
@@ -234,10 +261,33 @@ create table if not exists public.contest_drafts (
     on delete cascade
 );
 
+create index if not exists idx_contest_drafts_user_id
+  on public.contest_drafts (user_id);
+
+create index if not exists idx_contest_drafts_problem_id
+  on public.contest_drafts (problem_id);
+
+create index if not exists idx_contest_drafts_session_owner
+  on public.contest_drafts (session_id, user_id);
+
 alter table public.contest_drafts enable row level security;
 
-drop policy if exists "contest_drafts_owner_all" on public.contest_drafts;
 create policy "contest_drafts_owner_all"
   on public.contest_drafts for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+-- Explicit Data API grants (defense-in-depth alongside RLS)
+grant usage on schema public to anon, authenticated;
+grant select on public.problem_index to anon, authenticated;
+grant select, insert, update, delete on
+  public.profiles,
+  public.uva_links,
+  public.workspaces,
+  public.workspace_conflicts,
+  public.practice_events,
+  public.contest_sessions,
+  public.contest_drafts
+to authenticated;
+grant select, delete on public.uva_submissions to authenticated;
