@@ -1,21 +1,24 @@
 {
   "name": "cper",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "private": true,
   "description": "CPER — CPE Practice & Review (Next.js + Monaco + WASM Clang C++17 + Supabase)",
   "scripts": {
     "postinstall": "node scripts/prepare_vendor.mjs",
     "dev": "next dev",
-    "build": "rm -rf .next && node scripts/prepare_vendor.mjs && next build --webpack",
+    "build": "node scripts/prepare_vendor.mjs && next build --webpack",
+    "build:pages": "node scripts/build_pages.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "next lint || tsc --noEmit",
+    "lint": "tsc --noEmit",
     "catalog:build": "python3 scripts/import_catalog.py",
     "catalog:verify-samples": "python3 scripts/verify_samples.py",
     "test:unit": "vitest run",
     "test:legacy": "node --test tests/test_verdict.cjs && python3 tests/test_remote.py",
     "test:e2e": "playwright test",
-    "test": "npm run typecheck && npm run test:unit && npm run test:legacy"
+    "test": "npm run typecheck && npm run test:unit && npm run test:legacy",
+    "clean:cache": "node scripts/clean_cache.mjs",
+    "package:source": "python3 scripts/package_source.py"
   },
   "dependencies": {
     "@monaco-editor/react": "4.7.0",

@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import type { CollectionRecord, ProblemRecord } from '@/features/catalog/types';
+import { problemHref } from '@/lib/paths';
 import { useCper } from '@/features/progress/CperProvider';
 import { buildRecommendations } from './recommendations';
 
@@ -221,7 +222,7 @@ export function DashboardClient({
               >
                 <div>
                   <Link
-                    href={`/problems/${encodeURIComponent(rec.problem.id)}`}
+                    href={problemHref(rec.problem.id)}
                     className="font-bold text-sm hover:underline"
                     style={{ color: 'var(--ink)' }}
                   >

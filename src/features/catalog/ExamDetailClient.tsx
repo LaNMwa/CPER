@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { ExamRecord, ProblemRecord } from './types';
+import { problemHref } from '@/lib/paths';
 import { useCper } from '@/features/progress/CperProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 
@@ -62,7 +63,7 @@ export function ExamDetailClient({
                   <span className="cper-tag font-mono">P{item.position}</span>
                   {p ? (
                     <Link
-                      href={`/problems/${encodeURIComponent(p.id)}`}
+                      href={problemHref(p.id)}
                       className="font-bold text-base hover:underline"
                       style={{ color: 'var(--ink)' }}
                     >
@@ -101,7 +102,7 @@ export function ExamDetailClient({
               <div className="flex items-center gap-3">
                 {p && <StatusBadge state={getProblemState(p.id)} />}
                 {p && (
-                  <Link href={`/problems/${encodeURIComponent(p.id)}`} className="cper-btn text-xs">
+                  <Link href={problemHref(p.id)} className="cper-btn text-xs">
                     進入解題區 →
                   </Link>
                 )}

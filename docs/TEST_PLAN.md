@@ -1,4 +1,20 @@
-# 測試與驗收紀錄（更新至 v0.3.0 — 2026-12-02）
+# 測試與驗收紀錄（v0.3.2；2026-12-04 執行，12-05 整理）
+
+## v0.3.2 本次驗證
+
+- `npm run typecheck`：通過。
+- `npm run test:unit`：25/25 通過，其中新增 11 項直連回歸測試；包含真實 WASM C++17 編譯與執行，不是以文字輸出模擬編譯。
+- `npm run test:legacy`：Node 10/10、Python 8/8 通過。
+- `npm run lint`：通過；此指令明確執行 TypeScript 靜態檢查，未配置獨立風格 linter。
+- `npm run build`：修正後通過，靜態頁數從 512 減至 20；題目、場次與選集詳情改為按需渲染。當次完整 build 的 `.next` 從 952032 KiB 降至 176488 KiB（含快取）。
+- `npm run test:e2e`：**未通過環境啟動階段，不計為功能通過**。4 個案例均在 Chromium 啟動時被 macOS MachPortRendezvous 權限限制中止，尚未執行頁面斷言。另嘗試內建瀏覽器，工具回傳 continuation 過期，未完成操作抽查。
+- 正式伺服器 HTTP 抽查：首頁、題庫、新舊題號網址、歷屆頁、選集、模擬考 session 頁、Monaco loader 與 Clang bundle 均 HTTP 200；未知題目 404；明確停用的 disk store 與 direct status 均回報 disabled。這只驗證路由及資源可達，不代替瀏覽器互動驗收。
+- 原始碼打包：ZIP CRC 檢查通過，包含目前未提交的路由／helper 與 package-lock，排除 node_modules、.next、public/vendor、.git、.env.local、data/local。
+- Vendor 準備腳本：連跑兩次不重寫相同檔案；隔離 fixture 驗證內容更新、移除多餘副本及依賴缺少時明確失敗；正式 vendor 逐檔 SHA-256 與 node_modules 來源一致。
+- `git diff --check`：通過。
+
+尚未驗收：真實 UVa 帳號登入／提交、G6 官方許可、公開部署、多帳號雲端 RLS，以及本版本的瀏覽器互動 E2E。以下歷史通過紀錄不代表本次已重現。
+
 
 測試 fixture 與正式題庫資料完全分離；本文件如實記錄實際執行之命令、環境、通過項目與尚待外部條件之未驗收項目。
 

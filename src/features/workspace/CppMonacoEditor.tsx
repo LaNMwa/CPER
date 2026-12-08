@@ -2,13 +2,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
+import { withBasePath } from '@/lib/paths';
 
 let loaderConfigured = false;
 function ensureLocalMonacoLoader() {
   if (loaderConfigured || typeof window === 'undefined') return;
   loader.config({
     paths: {
-      vs: '/vendor/monaco/vs',
+      vs: withBasePath('/vendor/monaco/vs'),
     },
   });
   loaderConfigured = true;

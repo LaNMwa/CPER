@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ExamRecord, ProblemRecord } from '@/features/catalog/types';
 import { useCper } from '@/features/progress/CperProvider';
+import { contestSessionHref } from '@/lib/paths';
 
 export function ContestHubClient({
   exams,
@@ -81,7 +82,7 @@ export function ContestHubClient({
       durationMinutes,
       catalogVersion,
     });
-    router.push(`/contest/${created.id}`);
+    router.push(contestSessionHref(created.id));
   };
 
   return (
@@ -221,7 +222,7 @@ export function ContestHubClient({
                     className="py-3 flex flex-wrap items-center justify-between gap-2"
                   >
                     <div>
-                      <Link href={`/contest/${c.id}`} className="font-bold text-sm">
+                      <Link href={contestSessionHref(c.id)} className="font-bold text-sm">
                         {c.label}（{c.problemIds.length} 題）
                       </Link>
                       <div className="text-xs" style={{ color: 'var(--muted)' }}>
@@ -229,7 +230,7 @@ export function ContestHubClient({
                         {Math.round(c.durationSeconds / 60)} 分鐘
                       </div>
                     </div>
-                    <Link href={`/contest/${c.id}`} className="cper-btn text-xs py-1 px-2.5">
+                    <Link href={contestSessionHref(c.id)} className="cper-btn text-xs py-1 px-2.5">
                       {ended ? '檢視結果' : '繼續作答 →'}
                     </Link>
                   </div>

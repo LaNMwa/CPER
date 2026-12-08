@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { CollectionRecord, ProblemRecord } from './types';
+import { problemHref } from '@/lib/paths';
 import { useCper } from '@/features/progress/CperProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 
@@ -76,7 +77,7 @@ export function CollectionDetailClient({
                             #{item.position}
                           </span>
                           <Link
-                            href={`/problems/${encodeURIComponent(p.id)}`}
+                            href={problemHref(p.id)}
                             className="font-semibold text-sm hover:underline"
                             style={{ color: 'var(--ink)' }}
                           >

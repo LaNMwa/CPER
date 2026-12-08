@@ -5,6 +5,7 @@ import {
   type RunResult,
   type RunnerLimits,
 } from './types';
+import { withBasePath } from '@/lib/paths';
 
 export interface BrowserCppRunner {
   isSupported(): boolean;
@@ -17,7 +18,7 @@ export interface BrowserCppRunner {
 }
 
 const DEFAULT_BUNDLE_URL =
-  process.env.NEXT_PUBLIC_CLANG_BUNDLE_URL || '/vendor/yowasp-clang/bundle.js';
+  process.env.NEXT_PUBLIC_CLANG_BUNDLE_URL || withBasePath('/vendor/yowasp-clang/bundle.js');
 
 export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): BrowserCppRunner {
   let worker: Worker | null = null;
@@ -35,7 +36,7 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
 
   function ensureWorker(): Worker {
     if (!worker) {
-      worker = new Worker('/workers/cpp-runner.worker.js', { type: 'module' });
+      worker = new Worker(withBasePath('/workers/cpp-runner.worker.js'), { type: 'module' });
     }
     return worker;
   }

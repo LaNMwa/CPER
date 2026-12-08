@@ -1,5 +1,12 @@
 # Remote Judge & UVa Submission Investigation (v0.3.0 — 2026-12-02)
 
+## v0.3.2 現況校正（2026-12-04）
+以下 v0.3.0 內容為歷史調查，不能用來聲稱目前程式仍只有 demo。
+v0.3.1 已新增 `/api/uva/direct/*` 直連路由；它與 `/api/remote/*` 示範端點分開，使用 `CPER_DISABLE_DIRECT_UVA=true` 停用。
+本次修正既有直連的 SID、HTTP 與 session 處理，但 G6 官方許可與真實帳號流程未驗收。
+公開 HTTPS 部署須設定固定 CPER_SESSION_SECRET；缺少金鑰時回報停用。localhost 自動建立持久化金鑰。
+只能用此次提交的官方回執確認 SID；無回執時請使用者到 My Submissions 核對，不能用時間鄰近的同題 AC 代替。
+
 ## 1. Background & Scope (`FR-EXT-01`, `FR-REMOTE-01..03`, Gate `G6`)
 使用者希望評估並支援站內直接提交程式碼至個人 UVa 帳號。依據 `SPEC.md` 與 `AGENTS.md` 第 3、4 條及 v0.2.1/v0.2.2 修訂，在確認官方允許之整合方式、使用者明確授權、精確 Submission ID 核對及零額外費用（Gate `G6`）前，**嚴禁蒐集、記錄或轉送真實 UVa 帳號密碼與 session cookie**，並必須保留官方手動提交入口與唯讀評測追蹤。
 

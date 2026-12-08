@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { getCatalogBundle } from '@/features/catalog/server-data';
 import { CollectionDetailClient } from '@/features/catalog/CollectionDetailClient';
 
+// Render requested pages instead of duplicating the catalog in hundreds of build files.
+export const dynamic = 'force-dynamic';
+
 export default async function CollectionPage({
   params,
 }: {

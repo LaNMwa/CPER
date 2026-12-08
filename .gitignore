@@ -6,6 +6,7 @@ node_modules/
 # Next.js build output & copied vendor bundles
 .next/
 out/
+.pages-stash/
 build/
 public/vendor/
 
@@ -33,3 +34,6 @@ __pycache__/
 tsbuildinfo
 *.tsbuildinfo
 next-env.d.ts
+
+# Source delivery packages
+releases/

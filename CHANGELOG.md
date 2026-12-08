@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.3.3 — 2026-12-09（GitHub 公開網站部署支援：Vercel 多人隔離直連 + GitHub Pages 自動工作流）
+- **公開多人隔離 UVa 直連（`src/app/api/uva/direct/[...action]/route.ts`）**：採用 `AES-256-GCM` + `deflateRaw` 無狀態加密 `HttpOnly; SameSite=Lax; Secure` Cookie（`cper_uva_vault`）與 IP 頻率限制，讓公開部署（如 GitHub 連動 Vercel）的多位使用者各自安全獨立登入自己的 UVa 帳號並於站內一鍵繳交，伺服器不留存任何密碼或共用狀態。
+- **跨電腦 JSON 備份匯出／匯入（`CperProvider.tsx`, `ProfileClient.tsx`）**：每位公開網站訪客之草稿、筆記、模擬考與 UVa 紀錄獨立保存於各自瀏覽器 IndexedDB，並新增一鍵匯入 JSON 備份檔功能。
+- **GitHub Pages 自動部署與 `basePath` 子路徑相容（`.github/workflows/deploy-pages.yml`, `scripts/build_pages.mjs`, `src/lib/paths.ts`）**：統一無冒號題目網址（`/problems/uva-100`，同時向下相容 `/problems/uva%3A100`）、靜態模擬考路由（`/contest/session?id=...`）與 Monaco / WASM Clang `basePath` 資源載入，並新增 `vercel.json` 與完整 GitHub 部署教學。
+
+## v0.3.2 — 2026-12-04（提交辨識修正與精簡交付）
+- FR-REMOTE-03：移除兩分鐘內同題紀錄回推 Submission ID 的行為；只有此次 POST 的官方回執可確認提交，無回執時提示人工核對。
+- NFR-04：阻止 UVa Cookie／POST 資料跟隨跨站連結，保留同站 307/308 的 POST body，HTTP 失敗不再當作成功頁面解析；拒絕 null／陣列／無效 JSON。
+- FR-REMOTE-02：公開部署要求固定 CPER_SESSION_SECRET；本機金鑰用 exclusive create 避免並行覆蓋，損壞時明示錯誤；前端顯示直連停用原因。
+- NFR-03：題目、場次與選集詳情頁改為按需渲染，避免預建 512 頁造成約 930 MiB 建置目錄。
+- NFR-03：vendor 準備改為逐檔比對，避免每次建置刪除重建約 120 MiB 資源，並清除生成目錄中多餘的編譯器副本。
+- NFR-03/07：新增原始碼 ZIP 打包與快取清理指令，統一套件版本；靜態 vendor URL 改為重新驗證快取，basePath 與資源 helper 一致。
+- 驗收：新增回歸測試；實際結果見 TEST_PLAN.md。未使用真實 UVa 帳號提交，也未新增外部服務或公開部署。
+
 ## v0.3.1 — 2026-12-03（純本機雙重資料庫、站內原題 PDF 閱讀器與 UVa 官網一鍵直連繳交）
 - **純本機資料庫模式（`/api/local-store`）**：預設免設定任何外部資料庫環境變數，所有程式碼草稿、筆記、收藏、模擬考與 UVa AC 紀錄自動同步寫入瀏覽器 IndexedDB 與本機 `data/local/user_store.json`，跨瀏覽器或重啟皆可保留。
 - **站內內嵌原題 PDF 閱讀器（`/api/uva/pdf/[id]`）**：於解題工作區與模擬考模式左側直接內嵌並快取 UVa 官方英文原題 PDF，免頻繁跳轉 CPE 官網與 UVa。

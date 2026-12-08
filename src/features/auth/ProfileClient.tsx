@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ProblemRecord } from '@/features/catalog/types';
 import { useCper } from '@/features/progress/CperProvider';
+import { problemHref } from '@/lib/paths';
 
 export function ProfileClient({
   problemsById,
@@ -28,9 +29,12 @@ export function ProfileClient({
     linkAndSyncUva,
     unlinkUva,
     exportCurrentDataJson,
+    importLocalDataJson,
     clearLocalGuestData,
     deleteMemberAccount,
   } = useCper();
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Direct UVa login form state
   const [directUser, setDirectUser] = useState(partition.uvaLink?.username ?? '');
@@ -264,7 +268,7 @@ export function ProfileClient({
             </form>
           ) : (
             <div className="cper-notice text-xs">
-              請透過 <code>http://localhost:3000</code> 開啟本機伺服器以啟用 UVa 官網直連提交功能。
+              {uvaDirect.reason ?? 'UVa 直連目前無法使用，可先使用官方提交頁與公開紀錄同步。'}
             </div>
           )}
 
@@ -277,9 +281,9 @@ export function ProfileClient({
 
         {/* Local Storage & JSON Backup */}
         <section className="cper-card space-y-3">
-          <h2 className="text-lg font-bold m-0">💾 本機資料庫與 JSON 備份</h2>
+          <h2 className="text-lg font-bold m-0">💾 瀏覽器獨立資料庫與 JSON 備份／還原</h2>
           <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            您的程式碼草稿、自訂測資、個人筆記、收藏、模擬考與 UVa 紀錄皆自動雙重保存於<strong>瀏覽器 IndexedDB</strong> 與專案本機檔案 <code>data/local/user_store.json</code>，無須額外架設外部資料庫即可離線保存。
+            每位使用者的程式碼草稿、自訂測資、個人筆記、收藏、模擬考與 UVa 紀錄皆獨立儲存在<strong>各自瀏覽器的 IndexedDB</strong> 中（多人同時使用公開網站互不干擾，亦不需設定外部資料庫），並支援一鍵匯出與匯入 JSON 備份檔攜帶至不同電腦。
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -287,15 +291,36 @@ export function ProfileClient({
               onClick={() => void handleExportJson()}
               className="cper-btn cper-btn-primary text-xs"
             >
-              匯出本機資料 JSON 備份
+              匯出個人資料 JSON 備份
             </button>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="cper-btn text-xs"
+            >
+              匯入 JSON 備份檔
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                const text = await file.text();
+                await importLocalDataJson(text);
+              }}
+            />
 
             <button
               type="button"
               onClick={() => {
                 if (
                   window.confirm(
-                    '確定清除本機儲存資料？建議先點擊「匯出本機資料 JSON 備份」。'
+                    '確定清除此瀏覽器內的儲存資料？建議先點擊「匯出個人資料 JSON 備份」。'
                   )
                 ) {
                   void clearLocalGuestData();
@@ -303,7 +328,7 @@ export function ProfileClient({
               }}
               className="cper-btn cper-btn-danger text-xs"
             >
-              清除本機資料
+              清除此瀏覽器資料
             </button>
           </div>
         </section>
@@ -327,7 +352,7 @@ export function ProfileClient({
                     className="py-2 flex items-center justify-between gap-2 text-sm"
                   >
                     <Link
-                      href={`/problems/${encodeURIComponent(p.id)}`}
+                      href={problemHref(p.id)}
                       className="font-semibold truncate"
                     >
                       {p.mapping_status === 'exact'

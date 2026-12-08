@@ -7,17 +7,19 @@ import type { ProblemLearningContent, ProblemRecord } from '@/features/catalog/t
 import { useCper } from '@/features/progress/CperProvider';
 import { STARTER_CPP17 } from '@/lib/storage/idb';
 import { ProblemWorkspaceClient } from '@/features/workspace/ProblemWorkspaceClient';
+import { contestSessionHref, problemHref } from '@/lib/paths';
 
 export function ContestSessionClient({
-  sessionId,
+  sessionId: propSessionId,
   problemsById,
   contentById,
 }: {
-  sessionId: string;
+  sessionId?: string;
   problemsById: Record<string, ProblemRecord>;
   contentById: Record<string, ProblemLearningContent>;
 }) {
   const searchParams = useSearchParams();
+  const sessionId = propSessionId || searchParams.get('id') || '';
   const activeProblemParam = searchParams.get('problem');
   const { partition, getContest, finishContest, linkAndSyncUva } = useCper();
 
@@ -290,14 +292,14 @@ export function ContestSessionClient({
 
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href={`/contest/${session.id}?problem=${encodeURIComponent(pid)}`}
+                  href={contestSessionHref(session.id, pid)}
                   className="cper-btn cper-btn-primary text-xs"
                 >
                   {ended ? '檢視作答與題解' : '進入作答 →'}
                 </Link>
                 {ended && p && (
                   <Link
-                    href={`/problems/${encodeURIComponent(p.id)}`}
+                    href={problemHref(p.id)}
                     className="cper-btn text-xs"
                   >
                     開啟一般工作區

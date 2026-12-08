@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { getCatalogBundle } from '@/features/catalog/server-data';
+import { problemHref } from '@/lib/paths';
 
 export default function LearnPage() {
   const catalog = getCatalogBundle();
@@ -69,7 +70,7 @@ export default function LearnPage() {
                     return (
                       <Link
                         key={p.id}
-                        href={`/problems/${encodeURIComponent(p.id)}`}
+                        href={problemHref(p.id)}
                         className="text-xs px-2.5 py-1.5 rounded-md border flex items-center justify-between hover:no-underline"
                         style={{ borderColor: 'var(--line)', color: 'var(--ink)' }}
                       >

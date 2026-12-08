@@ -55,6 +55,22 @@ export class UvaCookieJar {
       .join('; ');
   }
 
+  toRecord(): Record<string, string> {
+    return Object.fromEntries(this.cookies.entries());
+  }
+
+  static fromRecord(record: Record<string, string> | null | undefined): UvaCookieJar {
+    const jar = new UvaCookieJar();
+    if (record && typeof record === 'object') {
+      for (const [k, v] of Object.entries(record)) {
+        if (typeof k === 'string' && typeof v === 'string' && k && v) {
+          jar.cookies.set(k, v);
+        }
+      }
+    }
+    return jar;
+  }
+
   get size(): number {
     return this.cookies.size;
   }
@@ -123,6 +139,7 @@ export async function uvaFetch(
   opts?: UvaDirectFetchOptions
 ): Promise<UvaResponseData> {
   const fetcher = opts?.fetcher ?? globalThis.fetch;
+  const allowedOrigin = new URL(opts?.baseUrl ?? UVA_ORIGIN).origin;
   const timeoutMs = opts?.timeoutMs ?? 15_000;
 
   let currentUrl = url;
@@ -132,11 +149,14 @@ export async function uvaFetch(
   const visitedUrls: string[] = [currentUrl];
 
   for (let hop = 0; hop < 8; hop++) {
+    if (new URL(currentUrl).origin !== allowedOrigin) {
+      throw new Error('UVa 回傳非預期的跨站連結，已停止傳送登入資訊。');
+    }
     const reqHeaders: Record<string, string> = {
       'User-Agent': USER_AGENT,
       Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'en-US,en;q=0.9',
-      ...(hop === 0 ? extraHeaders : {}),
+      ...(method === 'POST' ? extraHeaders : {}),
     };
     const cookieStr = jar.toHeader();
     if (cookieStr) {
@@ -149,7 +169,7 @@ export async function uvaFetch(
     const res = await fetcher(currentUrl, {
       method,
       headers: reqHeaders,
-      body: hop === 0 ? body : undefined,
+      body: method === 'POST' ? body : undefined,
       redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.timeout(timeoutMs),
@@ -168,6 +188,9 @@ export async function uvaFetch(
       continue;
     }
 
+    if (!res.ok) {
+      throw new Error(`UVa 官網回傳 HTTP ${res.status}，無法確認請求結果。`);
+    }
     const html = await res.text();
     return {
       status: res.status,
@@ -756,27 +779,9 @@ export async function submitToUvaDirect(params: {
     };
   }
 
-  // Fallback: check top row of My Submissions (Itemid=9) if submitted within last 30s for same problem
-  const mySubs = await uvaFetch(
-    `${baseUrl}/index.php?option=com_onlinejudge&Itemid=9`,
-    params.jar,
-    undefined,
-    params.opts
-  );
-  const rows = parseSubmissionsTableHtml(mySubs.html);
-  const top = rows.find(
-    (r) =>
-      (r.uvaPid === params.uvaPid || r.uvaNumber === params.uvaNumber) &&
-      Math.abs(Date.now() - r.submittedAt) < 120_000
-  );
-  if (top) {
-    return {
-      submissionId: top.submissionId,
-      message: `已成功送交至 UVa Online Judge（Submission #${top.submissionId}）`,
-    };
-  }
-
-  throw new Error('送出後未收到 UVa Submission ID（請確認提交頻率未過快，或稍後重試）。');
+  // A nearby submission can belong to an earlier attempt or another tab.
+  // Only an explicit receipt from this POST establishes submission identity.
+  throw new Error('送出後未取得官方 Submission ID，無法確認此次提交。請先到 UVa 的 My Submissions 核對，避免重複繳交。');
 }
 
 export async function pollDirectSubmissionVerdict(params: {

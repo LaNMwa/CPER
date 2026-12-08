@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { problemHref } from '@/lib/paths';
 import {
   DEFAULT_CATALOG_FILTER,
   filterAndSortProblems,
@@ -270,7 +271,7 @@ export function ProblemTableClient({
                             </span>
                           )}
                           <Link
-                            href={`/problems/${encodeURIComponent(p.id)}`}
+                            href={problemHref(p.id)}
                             className="font-bold hover:underline"
                             style={{ color: 'var(--ink)' }}
                           >

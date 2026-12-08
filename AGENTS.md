@@ -1,6 +1,9 @@
 # AGENTS.md — CPER
 
-## 目前狀態（v0.3.0 — 2026-12-02）
+## 維護現況（v0.3.2 — 2026-12-04）
+v0.3.1 已存在 UVa 直連路由；v0.3.2 修正 SID 辨識、部署金鑰與交付包。直連使用 CPER_DISABLE_DIRECT_UVA 控制，舊 CPER_REMOTE_JUDGE_MODE 只控制 demo 路由；官方 G6 與真實帳號驗收未完成。最新操作與驗證以 README、TEST_PLAN 為準。
+
+## v0.3.0 歷史狀態（2026-12-02）
 已依核准規格完成正式可部署版本架構遷移（Next.js 16 App Router + TypeScript strict + 自託管 Monaco Editor + 瀏覽器 `@yowasp/clang` WASM C++17 編譯與隔離 WASI 沙盒 + 2010–2026 完整 64 場歷屆題庫 + Supabase GitHub OAuth / PostgreSQL RLS 遷移腳本 + uHunt 唯讀同步與精確 Submission ID 追蹤）。
 
 尚未完成之外部人工／上游依賴（不得偽造為已通過）：

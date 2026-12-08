@@ -1,5 +1,9 @@
 # CPER 實作與驗收紀錄（v0.3.0 — 2026-12-02）
 
+## v0.3.2 現況（2026-12-04）
+目前以完整 Node / Next.js 模式交付。既有題號 slug 與模擬考 query 路由保留；不宣稱純靜態部署具備後端 PDF、磁碟備份或 UVa 直連。
+直連與精簡交付修正見 CHANGELOG；測試依本次 TEST_PLAN 實測紀錄判定，舊版通過紀錄不代表新版本全功能已驗收。
+
 ## 1. 架構升級與完成範圍
 本版已消除 v0.2.0–v0.2.2 因離線環境限制所採用的暫時無依賴預覽偏差，完整實作核准規格書（`docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DATABASE.md`、`docs/API.md`、`docs/DESIGN.md`）：
 
@@ -22,3 +26,5 @@
    - 本輪（2026-12-02）實測 `https://uhunt.onlinejudge.org/api/*` 回傳 `502 Bad Gateway`；待 uHunt 恢復正常後，可直接於「個人設定」測試公開 UVa 帳號同步與 Submission ID 精確追蹤。
 3. **人工審查離線學習草稿**：
    - `data/content/learning_content.json`（19 題）與 `data/content/topics.json`（14 類）維持 `review_status: "draft"`，經人工審閱確認無誤後再改為 `"reviewed"`。
+
+題目、場次與選集詳情頁採 Node 按需伺服器渲染，避免將完整題庫重複預建到數百份 HTML／RSC。網址與資料不變；完整功能仍需 Node 伺服器。

@@ -16,6 +16,7 @@ import {
   type UvaSubmissionRecord,
 } from '@/lib/storage/idb';
 import { StatusBadge } from '@/components/StatusBadge';
+import { apiUrl, contestSessionHref, IS_STATIC_EXPORT, problemHref } from '@/lib/paths';
 
 const CppMonacoEditor = dynamic(
   () => import('./CppMonacoEditor').then((m) => m.CppMonacoEditor),
@@ -372,7 +373,7 @@ export function ProblemWorkspaceClient({
         if (controller.signal.aborted) return;
 
         try {
-          const res = await fetch(`/api/uva/direct/verdict?sid=${sid}`, {
+          const res = await fetch(apiUrl(`/api/uva/direct/verdict?sid=${sid}`), {
             signal: controller.signal,
             cache: 'no-store',
           });
@@ -496,7 +497,7 @@ export function ProblemWorkspaceClient({
     });
 
     try {
-      const res = await fetch('/api/uva/direct/submit', {
+      const res = await fetch(apiUrl('/api/uva/direct/submit'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -761,7 +762,11 @@ export function ProblemWorkspaceClient({
             </a>
           </div>
           <iframe
-            src={`/api/uva/pdf/${encodeURIComponent(problem.id)}`}
+            src={
+              IS_STATIC_EXPORT
+                ? problem.pdf_url
+                : apiUrl(`/api/uva/pdf/${encodeURIComponent(problem.id)}`)
+            }
             title={`UVa ${problem.uva_number} 英文原題 PDF`}
             className="w-full rounded-lg border"
             style={{ height: '740px', borderColor: 'var(--line)', background: '#fff' }}
@@ -1401,6 +1406,21 @@ export function ProblemWorkspaceClient({
                 </div>
               )}
             </form>
+          ) : problem.submit_url ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
+                  className="cper-btn cper-btn-primary text-sm px-4 py-2 font-extrabold"
+                >
+                  📋 一鍵複製程式碼並開啟 UVa {problem.uva_number} 專屬提交頁 ↗
+                </button>
+              </div>
+              <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+                {uvaDirect.reason ?? 'UVa 直連目前無法使用，請使用官方提交頁。'}
+              </p>
+            </div>
           ) : null
         ) : null}
 
@@ -1568,7 +1588,7 @@ export function ProblemWorkspaceClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {isContestMode && contestSession ? (
-            <Link href={`/contest/${contestSession.id}`} className="cper-btn text-xs py-1 px-2.5">
+            <Link href={contestSessionHref(contestSession.id)} className="cper-btn text-xs py-1 px-2.5">
               ← 返回模擬考總覽
             </Link>
           ) : (
@@ -1632,7 +1652,7 @@ export function ProblemWorkspaceClient({
 
           {prevProblemId && !isContestMode && (
             <Link
-              href={`/problems/${encodeURIComponent(prevProblemId)}`}
+              href={problemHref(prevProblemId)}
               className="cper-btn text-xs py-1 px-2.5"
             >
               ← 上一題
@@ -1640,7 +1660,7 @@ export function ProblemWorkspaceClient({
           )}
           {nextProblemId && !isContestMode && (
             <Link
-              href={`/problems/${encodeURIComponent(nextProblemId)}`}
+              href={problemHref(nextProblemId)}
               className="cper-btn text-xs py-1 px-2.5"
             >
               下一題 →
@@ -1658,7 +1678,7 @@ export function ProblemWorkspaceClient({
             return (
               <Link
                 key={pid}
-                href={`/contest/${contestSession.id}?problem=${encodeURIComponent(pid)}`}
+                href={contestSessionHref(contestSession.id, pid)}
                 className="px-3 py-1 rounded-md text-xs font-bold border hover:no-underline"
                 style={{
                   borderColor: active ? 'var(--accent)' : 'var(--line)',

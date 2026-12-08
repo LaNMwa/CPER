@@ -2,6 +2,10 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { getCatalogBundle } from '@/features/catalog/server-data';
 import { ProblemWorkspaceClient } from '@/features/workspace/ProblemWorkspaceClient';
+import { fromProblemSlug } from '@/lib/paths';
+
+// Render requested pages instead of duplicating the catalog in hundreds of build files.
+export const dynamic = 'force-dynamic';
 
 export default async function ProblemWorkspacePage({
   params,
@@ -9,10 +13,10 @@ export default async function ProblemWorkspacePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const decodedId = decodeURIComponent(id);
+  const canonicalId = fromProblemSlug(id);
   const catalog = getCatalogBundle();
 
-  const index = catalog.problems.findIndex((p) => p.id === decodedId);
+  const index = catalog.problems.findIndex((p) => p.id === canonicalId);
   if (index === -1) notFound();
 
   const problem = catalog.problems[index];

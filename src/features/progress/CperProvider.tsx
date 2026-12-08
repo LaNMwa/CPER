@@ -35,6 +35,7 @@ import {
   syncPublicUserSubmissions,
   type ExactVerdictLookupResult,
 } from '@/features/uva/uhunt';
+import { API_ORIGIN, apiUrl, IS_STATIC_EXPORT } from '@/lib/paths';
 
 export type CloudSyncState =
   | 'guest_local'
@@ -60,6 +61,7 @@ export interface GuestMergePreview {
 }
 
 export interface UvaDirectSessionInfo {
+  reason?: string;
   enabled: boolean;
   connected: boolean;
   username: string | null;
@@ -144,6 +146,7 @@ interface CperContextValue {
   finishContest: (sessionId: string) => void;
   // Data Portability & Reset
   exportCurrentDataJson: () => string;
+  importLocalDataJson: (rawJson: string) => Promise<{ ok: boolean; message: string }>;
   clearLocalGuestData: () => Promise<void>;
   deleteMemberAccount: () => Promise<{ ok: boolean; message: string }>;
 }
@@ -252,7 +255,12 @@ export function CperProvider({
   }, []);
 
   const pushGuestDiskBackup = useCallback((data: PartitionData) => {
-    void fetch('/api/local-store', {
+    if (IS_STATIC_EXPORT) return;
+    if (typeof window !== 'undefined') {
+      const h = window.location.hostname;
+      if (h !== 'localhost' && h !== '127.0.0.1') return;
+    }
+    void fetch(apiUrl('/api/local-store'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -566,39 +574,46 @@ export function CperProvider({
       }
 
       let guestData = await loadPartition('guest');
-      try {
-        const diskRes = await fetch('/api/local-store', { cache: 'no-store' });
-        if (diskRes.ok) {
-          const diskPayload = (await diskRes.json()) as {
-            enabled?: boolean;
-            data?: PartitionData | null;
-          };
-          if (diskPayload.enabled && diskPayload.data && typeof diskPayload.data === 'object') {
-            const idbSummary = countNonTrivialGuestItems(guestData);
-            const hasIdbContent =
-              idbSummary.total > 0 ||
-              Boolean(guestData.uvaLink) ||
-              guestData.uvaSubmissions.length > 0;
-            if (!hasIdbContent || (diskPayload.data.updatedAt ?? 0) > (guestData.updatedAt ?? 0)) {
-              guestData = { ...createEmptyPartition(), ...diskPayload.data };
-              await savePartition('guest', guestData);
-            } else {
-              pushGuestDiskBackup(guestData);
+      const isLocalHost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      if (!IS_STATIC_EXPORT && isLocalHost) {
+        try {
+          const diskRes = await fetch(apiUrl('/api/local-store'), { cache: 'no-store' });
+          if (diskRes.ok) {
+            const diskPayload = (await diskRes.json()) as {
+              enabled?: boolean;
+              data?: PartitionData | null;
+            };
+            if (diskPayload.enabled && diskPayload.data && typeof diskPayload.data === 'object') {
+              const idbSummary = countNonTrivialGuestItems(guestData);
+              const hasIdbContent =
+                idbSummary.total > 0 ||
+                Boolean(guestData.uvaLink) ||
+                guestData.uvaSubmissions.length > 0;
+              if (!hasIdbContent || (diskPayload.data.updatedAt ?? 0) > (guestData.updatedAt ?? 0)) {
+                guestData = { ...createEmptyPartition(), ...diskPayload.data };
+                await savePartition('guest', guestData);
+              } else {
+                pushGuestDiskBackup(guestData);
+              }
             }
           }
+        } catch {
+          // Ignore offline/static mode
         }
-      } catch {
-        // Ignore offline/static mode
       }
 
-      try {
-        const directRes = await fetch('/api/uva/direct/status', { cache: 'no-store' });
-        if (directRes.ok && mounted) {
-          const st = (await directRes.json()) as UvaDirectSessionInfo;
-          setUvaDirect(st);
+      if (!IS_STATIC_EXPORT || API_ORIGIN) {
+        try {
+          const directRes = await fetch(apiUrl('/api/uva/direct/status'), { cache: 'no-store' });
+          if (directRes.ok && mounted) {
+            const st = (await directRes.json()) as UvaDirectSessionInfo;
+            setUvaDirect(st);
+          }
+        } catch {
+          // Ignore
         }
-      } catch {
-        // Ignore
       }
 
       if (mounted) {
@@ -1393,8 +1408,9 @@ export function CperProvider({
   }, [user]);
 
   const refreshDirectUvaStatus = useCallback(async () => {
+    if (IS_STATIC_EXPORT && !API_ORIGIN) return;
     try {
-      const res = await fetch('/api/uva/direct/status', { cache: 'no-store' });
+      const res = await fetch(apiUrl('/api/uva/direct/status'), { cache: 'no-store' });
       if (res.ok) {
         const st = (await res.json()) as UvaDirectSessionInfo;
         setUvaDirect(st);
@@ -1448,7 +1464,7 @@ export function CperProvider({
   const loginDirectUva = useCallback(
     async (username: string, password: string): Promise<{ ok: boolean; message: string }> => {
       try {
-        const res = await fetch('/api/uva/direct/login', {
+        const res = await fetch(apiUrl('/api/uva/direct/login'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password }),
@@ -1488,7 +1504,7 @@ export function CperProvider({
   );
 
   const logoutDirectUva = useCallback(async () => {
-    await fetch('/api/uva/direct/logout', { method: 'POST' }).catch(() => undefined);
+    await fetch(apiUrl('/api/uva/direct/logout'), { method: 'POST' }).catch(() => undefined);
     setUvaDirect((prev) => ({
       ...prev,
       connected: false,
@@ -1500,7 +1516,7 @@ export function CperProvider({
 
   const syncDirectUva = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
     try {
-      const res = await fetch('/api/uva/direct/sync', { method: 'POST' });
+      const res = await fetch(apiUrl('/api/uva/direct/sync'), { method: 'POST' });
       const payload = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
@@ -1571,9 +1587,52 @@ export function CperProvider({
     [schedulePersist]
   );
 
+  const importLocalDataJson = useCallback(
+    async (rawJson: string): Promise<{ ok: boolean; message: string }> => {
+      try {
+        const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+        const candidate = (
+          parsed && typeof parsed.data === 'object' && parsed.data !== null ? parsed.data : parsed
+        ) as Partial<PartitionData>;
+        if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+          return { ok: false, message: 'JSON 格式無效，無法匯入。' };
+        }
+        const merged: PartitionData = {
+          ...createEmptyPartition(),
+          workspaces:
+            candidate.workspaces && typeof candidate.workspaces === 'object'
+              ? (candidate.workspaces as PartitionData['workspaces'])
+              : {},
+          uvaLink: candidate.uvaLink ?? null,
+          uvaSubmissions: Array.isArray(candidate.uvaSubmissions) ? candidate.uvaSubmissions : [],
+          practiceEvents: Array.isArray(candidate.practiceEvents) ? candidate.practiceEvents : [],
+          contests: Array.isArray(candidate.contests) ? candidate.contests : [],
+          dailyGoal:
+            candidate.dailyGoal === 1 || candidate.dailyGoal === 3 || candidate.dailyGoal === 5
+              ? candidate.dailyGoal
+              : 3,
+          conflicts: [],
+          updatedAt: Date.now(),
+        };
+        setPartition(merged);
+        await savePartition(partitionKeyRef.current, merged);
+        if (partitionKeyRef.current === 'guest') {
+          pushGuestDiskBackup(merged);
+        }
+        notify('已成功匯入 JSON 備份資料！');
+        return { ok: true, message: '已成功匯入 JSON 備份資料。' };
+      } catch {
+        return { ok: false, message: '檔案非有效的 CPER JSON 備份格式。' };
+      }
+    },
+    [notify, pushGuestDiskBackup]
+  );
+
   const clearLocalGuestData = useCallback(async () => {
     await clearPartition('guest');
-    await fetch('/api/local-store', { method: 'DELETE' }).catch(() => undefined);
+    if (!IS_STATIC_EXPORT) {
+      await fetch(apiUrl('/api/local-store'), { method: 'DELETE' }).catch(() => undefined);
+    }
     if (!user) {
       const empty = createEmptyPartition();
       setPartition(empty);
@@ -1648,6 +1707,7 @@ export function CperProvider({
       updateContestDraft,
       finishContest,
       exportCurrentDataJson,
+      importLocalDataJson,
       clearLocalGuestData,
       deleteMemberAccount,
     }),
@@ -1664,6 +1724,7 @@ export function CperProvider({
       getProblemState,
       getWorkspace,
       guestMergePreview,
+      importLocalDataJson,
       lastCloudSyncError,
       linkAndSyncUva,
       loginDirectUva,
