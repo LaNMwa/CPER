@@ -193,7 +193,11 @@ export function ProfileClient({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold m-0">🚀 UVa Online Judge 站內直連登入</h2>
             <span className="cper-tag text-xs">
-              {uvaDirect.connected ? `已連線：${uvaDirect.username}` : '本機直連模式'}
+              {uvaDirect.connected
+                ? `已連線：${uvaDirect.username}`
+                : uvaDirect.enabled
+                  ? '直連已就緒'
+                  : '未啟用'}
             </span>
           </div>
 

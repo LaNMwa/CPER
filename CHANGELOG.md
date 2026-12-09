@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.4 — 2026-12-09（修正 Vercel 無伺服器環境題庫載入 ENOENT 500 錯誤）
+- **修正 Vercel Serverless 執行期 `ENOENT`（`src/features/catalog/server-data.ts`）**：將原本以 `fs.readFileSync(process.cwd(), ...)` 動態讀取 `data/catalog/*` 與 `data/content/*` 改為靜態 ES JSON `import`，讓 Webpack 直接將題庫與學習內容封裝進伺服器 bundle，徹底解決 Vercel `/var/task` 找不到 `manifest.json` 導致動態頁面（`/problems/*`、`/collections/*`、`/exams/*`）與 `/api/uva/direct/login` 回傳 HTTP 500 的問題。
+- **路由與函式體積最佳化（`next.config.ts`, `src/app/api/uva/pdf/[id]/route.ts`）**：PDF 代理路由同時支援 `uva-100` 與 `uva:100` 參數格式，並於 `outputFileTracingExcludes` 排除 `public/vendor/**/*` 避免重複打入 Serverless Function。
+
 ## v0.3.3 — 2026-12-09（GitHub 公開網站部署支援：Vercel 多人隔離直連 + GitHub Pages 自動工作流）
 - **公開多人隔離 UVa 直連（`src/app/api/uva/direct/[...action]/route.ts`）**：採用 `AES-256-GCM` + `deflateRaw` 無狀態加密 `HttpOnly; SameSite=Lax; Secure` Cookie（`cper_uva_vault`）與 IP 頻率限制，讓公開部署（如 GitHub 連動 Vercel）的多位使用者各自安全獨立登入自己的 UVa 帳號並於站內一鍵繳交，伺服器不留存任何密碼或共用狀態。
 - **跨電腦 JSON 備份匯出／匯入（`CperProvider.tsx`, `ProfileClient.tsx`）**：每位公開網站訪客之草稿、筆記、模擬考與 UVa 紀錄獨立保存於各自瀏覽器 IndexedDB，並新增一鍵匯入 JSON 備份檔功能。

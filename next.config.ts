@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
         ...(basePath ? { basePath } : {}),
       }
     : {
+        outputFileTracingExcludes: {
+          '*': ['./public/vendor/**/*'],
+        },
         async headers() {
           return [
             {

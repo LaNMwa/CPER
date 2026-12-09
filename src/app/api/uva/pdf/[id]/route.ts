@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getCatalogBundle } from '@/features/catalog/server-data';
+import { fromProblemSlug } from '@/lib/paths';
 
 const pdfMemoryCache = new Map<string, { bytes: Uint8Array; cachedAt: number }>();
 const MAX_CACHE_ITEMS = 40;
@@ -10,8 +11,8 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const decodedId = decodeURIComponent(id);
-  const problem = getCatalogBundle().problems.find((p) => p.id === decodedId);
+  const canonicalId = fromProblemSlug(id);
+  const problem = getCatalogBundle().problems.find((p) => p.id === canonicalId);
 
   if (!problem || problem.mapping_status !== 'exact' || !problem.pdf_url) {
     return NextResponse.json(
