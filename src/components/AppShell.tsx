@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCper } from '@/features/progress/CperProvider';
+import { APP_VERSION_TAG } from '@/lib/version';
 
 const NAV_ITEMS = [
   { href: '/problems', label: '題庫搜尋' },
@@ -141,7 +142,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? `UVa：${uvaDirect.username}`
                 : user
                   ? `會員：${user.userName ?? '已登入'}`
-                  : 'UVa 帳號 / 設定'}
+                  : '個人設定'}
             </Link>
           </div>
 
@@ -228,7 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="border-t py-4 px-4 text-center text-xs"
         style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
       >
-        CPER v0.3.0 · 公開非商業 CPE 練習平台 · NT$0 免費架構 ·{' '}
+        CPER {APP_VERSION_TAG} · 公開非商業 CPE 練習平台 · NT$0 免費架構 ·{' '}
         <Link href="/about">資料來源、授權與服務限制說明</Link>
       </footer>
 

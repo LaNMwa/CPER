@@ -13,11 +13,16 @@ test.describe('CPER Production Build E2E Verification (T02, T04, T05, T06, T07, 
 
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('完整歷屆考古題');
+    await expect(page.locator('main')).toContainText('v0.4.0');
+    await expect(page.locator('footer')).toContainText('CPER v0.4.0');
+    await expect(page.locator('main')).not.toContainText('登入 GitHub 即可跨裝置同步');
     await page.screenshot({ path: 'tests/home.png', fullPage: true });
+    await page.screenshot({ path: 'docs/images/home.png', fullPage: false });
 
     await page.goto('/problems');
     await expect(page.locator('h1')).toContainText('完整題庫索引');
     await page.screenshot({ path: 'tests/catalog.png', fullPage: true });
+    await page.screenshot({ path: 'docs/images/catalog.png', fullPage: false });
 
     // NFR-03: zero compiler assets requested on / or /problems
     expect(wasmRequests).toEqual([]);
@@ -43,10 +48,16 @@ test.describe('CPER Production Build E2E Verification (T02, T04, T05, T06, T07, 
   test('executes real WASM C++17 in browser Web Worker, handles TLE termination, and persists drafts across reload', async ({
     page,
   }) => {
-    await page.goto('/problems/uva%3A100');
+    await page.goto('/problems/uva-100');
     await expect(page.locator('h1')).toContainText('UVa 100');
     await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 15_000 });
+    // Default public state: single official submit button, no duplicate submit buttons, no localhost file leak
+    await expect(page.getByTestId('official-uva-submit-btn')).toHaveCount(1);
+    await expect(page.getByTestId('inline-uva-login-btn')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('user_store.json');
+    await expect(page.locator('main')).not.toContainText('review_status');
     await page.screenshot({ path: 'tests/workspace.png', fullPage: true });
+    await page.screenshot({ path: 'docs/images/workspace.png', fullPage: false });
 
     // Load CPER verified sample test case
     await page.getByRole('button', { name: '載入自製範例' }).click();
@@ -87,7 +98,7 @@ int main() {
     // Run real WASM C++17 compilation & execution!
     await page.getByTestId('run-cpp-btn').click();
     await expect(page.getByTestId('run-result-panel')).toContainText('本機執行狀態：OK', {
-      timeout: 60_000,
+      timeout: 90_000,
     });
     await expect(page.getByTestId('sample-verdict-badge')).toHaveText('Sample Passed');
     await expect(page.getByTestId('run-stdout')).toHaveText('1 3 8\n10 5 20\n');
@@ -125,6 +136,7 @@ int main() {
     await expect(page.getByTestId('run-result-panel')).toContainText('本機執行狀態：TLE', {
       timeout: 25_000,
     });
+    await expect(page.locator('main')).not.toContainText('正在執行自訂測資');
   });
 
   test('runs 180-minute mock contest, hides hints during exam, preserves timer across reload, and handles 502 & 360px mobile', async ({

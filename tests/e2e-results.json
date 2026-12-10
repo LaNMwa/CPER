@@ -35,7 +35,7 @@
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
         ],
-        "timeout": 90000
+        "timeout": 150000
       }
     ],
     "filteredProjects": [
@@ -53,7 +53,7 @@
         "snapshotDir": "/Users/yeweiquan/Library/Mobile Documents/com~apple~CloudDocs/Coding/CPER-v0.2.2/tests/e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
-        "timeout": 90000,
+        "timeout": 150000,
         "use": {
           "baseURL": "http://127.0.0.1:3101",
           "trace": "retain-on-failure",
@@ -129,7 +129,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 90000,
+                  "timeout": 150000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "chromium",
@@ -139,12 +139,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2519,
+                      "duration": 3740,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-08T16:24:16.746Z",
+                      "startTime": "2026-12-10T12:56:41.296Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -163,7 +163,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 90000,
+                  "timeout": 150000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "chromium",
@@ -173,12 +173,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 25761,
+                      "duration": 30044,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-08T16:24:19.985Z",
+                      "startTime": "2026-12-10T12:56:45.571Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -188,7 +188,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-abff24b702e22a97c83e",
               "file": "cper.spec.ts",
-              "line": 43,
+              "line": 48,
               "column": 3
             },
             {
@@ -197,7 +197,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 90000,
+                  "timeout": 150000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "chromium",
@@ -207,12 +207,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1846,
+                      "duration": 2878,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-08T16:24:45.759Z",
+                      "startTime": "2026-12-10T12:57:15.623Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -222,7 +222,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-92bf65ec9359fd36aa93",
               "file": "cper.spec.ts",
-              "line": 130,
+              "line": 142,
               "column": 3
             },
             {
@@ -231,7 +231,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 90000,
+                  "timeout": 150000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "chromium",
@@ -241,12 +241,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5305,
+                      "duration": 5789,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-08T16:24:47.620Z",
+                      "startTime": "2026-12-10T12:57:18.519Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -256,7 +256,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-80da8741adc5f37c5e0d",
               "file": "cper.spec.ts",
-              "line": 182,
+              "line": 194,
               "column": 3
             }
           ]
@@ -266,8 +266,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-08T16:24:13.915Z",
-    "duration": 39074.711,
+    "startTime": "2026-12-10T12:56:37.909Z",
+    "duration": 46495.581,
     "expected": 4,
     "skipped": 0,
     "unexpected": 0,

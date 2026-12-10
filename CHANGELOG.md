@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.0 — 2026-12-10（期末專題正式公開版 Release Polish）
+- **版本統一（`src/lib/version.ts`）**：建立單一版本號來源（`v0.4.0`），統一 `package.json`、首頁標籤、全域頁尾與所有專案文件。
+- **介面狀態一致性與 G6 安全邊界對齊**：
+  - 預設停用未獲官方授權之實驗性 UVa 表單直連（`CPER_DISABLE_DIRECT_UVA` 預設停用），公開站不索取 UVa 密碼，統一提供無重複之官方預填題號提交入口與公開紀錄查詢。
+  - 首頁、關於頁與個人設定頁依實際環境變數狀態一致呈現「免登入瀏覽器 IndexedDB 本機儲存 + JSON 備份匯出入」，不再於未啟用 Supabase 時宣稱可登入 GitHub 同步，亦不再於 uHunt 故障說明指向未啟用的直連功能。
+  - 清除公開使用者介面中之 `localhost` 專用檔案路徑（`data/local/user_store.json`、`.env.local`）與開發者內部代碼（`review_status: draft`、`FR-*`、`G1..G6`）。
+- **互動問題修復**：
+  - 修正瀏覽器 WASM 執行器於無窮迴圈 `TLE`（3 秒強制終止 Worker）或手動取消後，按鈕旁進度文字仍停留在「正在執行自訂測資…」的問題；同時將首次冷啟動載入與 `<bits/stdc++.h>` 編譯預算放寬至 60 秒（維持使用者程式執行嚴格 3 秒上限），並在下載達 100% 時即時切換進度文字為「正在編譯 C++17 程式…」。
+  - 修正模擬考工作區（`/contest/session`）重新整理時在 IndexedDB 讀取完成前短暫閃現「找不到此場模擬考紀錄」的問題，並於 `CperProvider` 加入掛載期間非同步資料合併保護（`mergeBootPartition`）與「開始計時」就緒鎖定，防止頁面剛開啟即點擊啟動時新建場次遭背景快取覆寫。
+  - 新增 `.github/workflows/ci.yml` 自動執行型別檢查、單元測試與生產建置，並將選用 GitHub Pages 靜態匯出改為手動觸發（`workflow_dispatch`）。
+- **文件重構**：重寫面向公開訪客之 `README.md`（含實際網站截圖與 Mermaid 架構圖），並將詳細部署與環境變數維護指南拆分至 `docs/DEPLOYMENT.md`。
+
 ## v0.3.4 — 2026-12-09（修正 Vercel 無伺服器環境題庫載入 ENOENT 500 錯誤）
 - **修正 Vercel Serverless 執行期 `ENOENT`（`src/features/catalog/server-data.ts`）**：將原本以 `fs.readFileSync(process.cwd(), ...)` 動態讀取 `data/catalog/*` 與 `data/content/*` 改為靜態 ES JSON `import`，讓 Webpack 直接將題庫與學習內容封裝進伺服器 bundle，徹底解決 Vercel `/var/task` 找不到 `manifest.json` 導致動態頁面（`/problems/*`、`/collections/*`、`/exams/*`）與 `/api/uva/direct/login` 回傳 HTTP 500 的問題。
 - **路由與函式體積最佳化（`next.config.ts`, `src/app/api/uva/pdf/[id]/route.ts`）**：PDF 代理路由同時支援 `uva-100` 與 `uva:100` 參數格式，並於 `outputFileTracingExcludes` 排除 `public/vendor/**/*` 避免重複打入 Serverless Function。

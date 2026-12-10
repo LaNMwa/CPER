@@ -1,4 +1,9 @@
-# Remote Judge & UVa Submission Investigation (v0.3.0 — 2026-12-02)
+# Remote Judge & UVa Submission Investigation (v0.4.0 — 2026-12-10)
+
+## v0.4.0 發布預設與介面校正（2026-12-10）
+- 依 Gate `G6` 與憑證安全原則，`/api/uva/direct/*` 實驗性直連路由自 `v0.4.0` 起**預設全面停用**（僅當伺服端明確設定 `CPER_DISABLE_DIRECT_UVA=false` 且備妥 `CPER_SESSION_SECRET` 時才允許啟用）。
+- 公開部署站（`https://cper.vercel.app`）完全隱藏實驗性密碼表單與重複提交按鈕，統一採用單一官方直達提交入口（自動複製 C++17 程式碼並開啟預填 `problemid` 之 `onlinejudge.org` 提交頁）搭配唯讀公開評測查詢（uHunt / Submission ID）。
+- 以下保留 `v0.3.2` 與 `v0.3.0` 歷史調查紀錄供稽核參考。
 
 ## v0.3.2 現況校正（2026-12-04）
 以下 v0.3.0 內容為歷史調查，不能用來聲稱目前程式仍只有 demo。

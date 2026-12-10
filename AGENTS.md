@@ -1,6 +1,12 @@
 # AGENTS.md — CPER
 
-## 維護現況（v0.3.2 — 2026-12-04）
+## 維護現況（v0.4.0 — 2026-12-10 Release Polish）
+已完成公開網站（`https://cper.vercel.app`）與 GitHub（`https://github.com/LaNMwa/CPER`）之 `v0.4.0` 正式發布整理：
+- 建立單一版本來源 `src/lib/version.ts`（對齊 `package.json` `0.4.0`），統一全站頁首、頁尾與文件版本標示。
+- 依 `G6` 安全邊界將未獲官方授權之實驗性 UVa 表單直連預設關閉（`CPER_DISABLE_DIRECT_UVA=true`），消除重複提交入口、移除公開網站之 `localhost` 檔案路徑與開發者術語，並依實際環境變數狀態呈現雲端同步與本機儲存說明。
+- 重寫面向公開使用者之 `README.md`，並將部署與維護步驟拆分至 `docs/DEPLOYMENT.md`。
+
+## v0.3.2 維護現況（2026-12-04）
 v0.3.1 已存在 UVa 直連路由；v0.3.2 修正 SID 辨識、部署金鑰與交付包。直連使用 CPER_DISABLE_DIRECT_UVA 控制，舊 CPER_REMOTE_JUDGE_MODE 只控制 demo 路由；官方 G6 與真實帳號驗收未完成。最新操作與驗證以 README、TEST_PLAN 為準。
 
 ## v0.3.0 歷史狀態（2026-12-02）

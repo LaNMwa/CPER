@@ -21,7 +21,7 @@ export function ContestSessionClient({
   const searchParams = useSearchParams();
   const sessionId = propSessionId || searchParams.get('id') || '';
   const activeProblemParam = searchParams.get('problem');
-  const { partition, getContest, finishContest, linkAndSyncUva } = useCper();
+  const { ready, partition, getContest, finishContest, linkAndSyncUva } = useCper();
 
   const session = getContest(sessionId);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -32,6 +32,10 @@ export function ContestSessionClient({
     const id = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  if (!ready) {
+    return <div className="cper-card text-sm">正在載入模擬考資料…</div>;
+  }
 
   if (!session) {
     return (

@@ -1,6 +1,11 @@
-# 技術可行性與 Release Gate 驗證報告（v0.3.0 — 2026-12-02）
+# 技術可行性與 Release Gate 驗證報告（v0.4.0 — 2026-12-10）
 
-## Gate 總覽
+## v0.4.0 公開部署與收斂狀態（2026-12-10）
+- **公開網站部署**：已部署至 Vercel 公開站 `https://cper.vercel.app`（對應 GitHub `https://github.com/LaNMwa/CPER`），並將題庫伺服器資料層改為靜態 ES Module JSON 匯入，徹底解決 Serverless Runtime `ENOENT` 問題。
+- **版本與功能狀態一致化**：建立單一版本來源 `src/lib/version.ts`（`v0.4.0`）；未設定 Supabase 環境變數時自動運作於瀏覽器本地 IndexedDB + JSON 匯出／匯入模式，介面如實標示「雲端同步未啟用」；實驗性 UVa 直連預設停用（`CPER_DISABLE_DIRECT_UVA` 預設不開啟），保留官方預填題號提交頁與本機／官方 AC 嚴格分離。
+- 以下保留 `v0.3.0` 原始 Gate 量測基準供對照。
+
+## Gate 總覽（v0.3.0 基準）
 | Gate | 狀態 | 2026-12-02 實測依據與剩餘人工項目 |
 |---|---|---|
 | **G1 題庫與來源** | **技術通過（待人工內容審查）** | 已自 CPE 官網與 UVa 官網（51 卷冊共 4,961 題）完成 2010–2026 全部 **64 場**歷屆試題（444 題次）、CPE56（14×4=56 題）與 CPE49（49 題）核對；分離 13 題 CPE 變體與標註 7 題 Special Judge；19 題自製測資全數通過本機 `clang++ -std=c++17` 交叉驗證。依 `AGENTS.md` 第 9 條，AI 原創摘要草稿維持 `draft` 待人工審核。 |

@@ -1,5 +1,14 @@
 # AI 開發流程與實際執行紀錄
 
+## v0.4.0 期末專題正式公開版 Release Polish（2026-12-10）
+- **真實瀏覽器稽核（Audit Before Fix）**：先以真實瀏覽器逐頁檢查 `https://cper.vercel.app` 與 `https://github.com/LaNMwa/CPER`，確認版本號不一致（`v0.3.0` / `v0.3.2` / `v0.3.4`）、未配置 Supabase 時首頁與設定頁之雲端同步描述矛盾、UVa 直連預設狀態與 `/about` 規範矛盾、解題頁重複官方提交入口、公開站出現 `data/local/user_store.json` 與內部規格代碼，以及兩項互動小瑕疵（TLE 終止後狀態提示文字未更新、模擬考頁面重整時 IndexedDB 載入前短暫顯示找不到紀錄）。
+- **修正與介面統一**：
+  - 建立 `src/lib/version.ts` 統一全站版本為 `v0.4.0`。
+  - 依 `G6` 預設停用未獲官方授權之 UVa 代理登入（`CPER_DISABLE_DIRECT_UVA` 預設不開啟），合併官方 UVa 提交入口並移除所有誤導性直連宣傳與本機檔案路徑。
+  - 修復 `src/features/runner/client.ts` 與 `public/workers/cpp-runner.worker.js` 於 TLE／取消時的狀態回呼與首次冷啟動編譯進度提示，以及 `ContestSessionClient.tsx` / `CperProvider.tsx` 的非同步掛載合併保護（`mergeBootPartition`），避免模擬考建立或重整時的競爭閃爍問題。
+  - 新增 `.github/workflows/ci.yml` 自動化驗證工作流，並將 `README.md` 重寫為面向公開訪客之完整專案介紹，部署細節移至 `docs/DEPLOYMENT.md`。
+- **完整驗收**：通過 `npm test`（型別檢查 + 25 項 Vitest + 18 項迴歸測試）、`npm run build`、Playwright Chromium E2E（4/4 通過並更新真實截圖 `docs/images/*.png`），推送至 GitHub 並於 `https://cper.vercel.app` 真實瀏覽器覆核通過。
+
 ## v0.3.2 維護紀錄（2026-12-04）
 - 使用者要求依專案檢查結果重新整理並修正 bug；範圍對應 FR-REMOTE-02/03、NFR-03/04/07。
 - 修改前備份目前 source working tree，保留既有未提交修改；不重新初始化 Git，不刪私人資料，不代登入或真實送交 UVa。

@@ -1,5 +1,8 @@
 # CPER — Software Requirements Specification
 
+## v0.4.0 Release Polish 補充（2026-12-10）
+完成公開部署（`https://cper.vercel.app`）之版本號統一（`v0.4.0`，單一來源 `src/lib/version.ts`）、介面功能狀態一致性修正與文件拆分（`docs/DEPLOYMENT.md`）。公開環境預設維持 `CPER_DISABLE_DIRECT_UVA=true`（不啟用未獲官方授權之第三方代理登入，僅提供預填題號之官方 UVa 提交頁與公開紀錄查詢），且未配置 Supabase 時全站一致標示免登入瀏覽器 IndexedDB 儲存與 JSON 備份。
+
 ## v0.3.2 維護補充（2026-12-04）
 本次針對 FR-REMOTE-02/03 與 NFR-03/04/07 修正已存在流程，保留原功能目標。
 無官方回執的提交狀態必須標為無法確認，不得用鄰近紀錄推測；公開部署 session 必須使用固定金鑰；交付包須排除私人練習資料、secret、套件與建置產物。

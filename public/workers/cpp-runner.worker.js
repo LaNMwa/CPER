@@ -422,15 +422,27 @@ self.onmessage = async (event) => {
             },
             fetchProgress: ({ totalLength, doneLength }) => {
               const pct = totalLength > 0 ? Math.min(100, Math.round((doneLength / totalLength) * 100)) : 0;
-              self.postMessage({
-                type: 'progress',
-                id,
-                progress: {
-                  phase: 'downloading',
-                  percent: pct,
-                  message: `正在下載並快取 WASM 編譯器資源（${pct}%）…`,
-                },
-              });
+              if (totalLength > 0 && doneLength >= totalLength) {
+                self.postMessage({
+                  type: 'progress',
+                  id,
+                  progress: {
+                    phase: 'compiling',
+                    percent: 100,
+                    message: '編譯器載入完成，正在編譯 C++17 程式（WASM Worker）…',
+                  },
+                });
+              } else {
+                self.postMessage({
+                  type: 'progress',
+                  id,
+                  progress: {
+                    phase: 'downloading',
+                    percent: pct,
+                    message: `正在下載並快取 WASM 編譯器資源（${pct}%）…`,
+                  },
+                });
+              }
             },
           }
         );

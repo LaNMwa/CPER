@@ -159,6 +159,61 @@ export function useCper(): CperContextValue {
   return ctx;
 }
 
+function mergeBootPartition(
+  hydrated: PartitionData,
+  live: PartitionData
+): { merged: PartitionData; hadLiveChanges: boolean } {
+  const hadLiveChanges =
+    Object.keys(live.workspaces).length > 0 ||
+    live.contests.length > 0 ||
+    live.practiceEvents.length > 0 ||
+    live.uvaSubmissions.length > 0 ||
+    live.uvaLink !== null;
+
+  if (!hadLiveChanges) {
+    return { merged: hydrated, hadLiveChanges: false };
+  }
+
+  const workspaces: Record<string, WorkspaceDraft> = { ...hydrated.workspaces };
+  for (const [pid, ws] of Object.entries(live.workspaces)) {
+    const existing = workspaces[pid];
+    if (!existing || ws.updatedAt >= existing.updatedAt) {
+      workspaces[pid] = ws;
+    }
+  }
+
+  const liveContestIds = new Set(live.contests.map((c) => c.id));
+  const contests = [
+    ...live.contests,
+    ...hydrated.contests.filter((c) => !liveContestIds.has(c.id)),
+  ];
+
+  const liveEventIds = new Set(live.practiceEvents.map((e) => e.id));
+  const practiceEvents = [
+    ...live.practiceEvents,
+    ...hydrated.practiceEvents.filter((e) => !liveEventIds.has(e.id)),
+  ];
+
+  const liveSubIds = new Set(live.uvaSubmissions.map((s) => s.submissionId));
+  const uvaSubmissions = [
+    ...live.uvaSubmissions,
+    ...hydrated.uvaSubmissions.filter((s) => !liveSubIds.has(s.submissionId)),
+  ];
+
+  return {
+    hadLiveChanges: true,
+    merged: {
+      ...hydrated,
+      workspaces,
+      contests,
+      practiceEvents,
+      uvaSubmissions,
+      uvaLink: live.uvaLink ?? hydrated.uvaLink,
+      updatedAt: Math.max(hydrated.updatedAt, live.updatedAt),
+    },
+  };
+}
+
 export function CperProvider({
   problems,
   children,
@@ -605,21 +660,29 @@ export function CperProvider({
       }
 
       if (!IS_STATIC_EXPORT || API_ORIGIN) {
-        try {
-          const directRes = await fetch(apiUrl('/api/uva/direct/status'), { cache: 'no-store' });
-          if (directRes.ok && mounted) {
-            const st = (await directRes.json()) as UvaDirectSessionInfo;
-            setUvaDirect(st);
-          }
-        } catch {
-          // Ignore
-        }
+        void fetch(apiUrl('/api/uva/direct/status'), { cache: 'no-store' })
+          .then(async (directRes) => {
+            if (directRes.ok && mounted) {
+              const st = (await directRes.json()) as UvaDirectSessionInfo;
+              setUvaDirect(st);
+            }
+          })
+          .catch(() => undefined);
+      }
+
+      const { merged: finalGuestData, hadLiveChanges } = mergeBootPartition(
+        guestData,
+        partitionRef.current
+      );
+      if (hadLiveChanges) {
+        await savePartition('guest', finalGuestData);
       }
 
       if (mounted) {
+        partitionRef.current = finalGuestData;
         setUser(null);
         setSyncState('guest_local');
-        setPartition(guestData);
+        setPartition(finalGuestData);
         setReady(true);
       }
     }
@@ -1251,6 +1314,7 @@ export function CperProvider({
         contests: [session, ...partitionRef.current.contests],
         updatedAt: now,
       };
+      partitionRef.current = nextData;
       setPartition(nextData);
       void savePartition(partitionKeyRef.current, nextData);
 

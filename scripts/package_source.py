@@ -15,7 +15,7 @@ SOURCE_DIRS = (
     '.github', 'src', 'scripts', 'docs', 'tests', 'supabase', 'backend', 'web',
     'data/catalog', 'data/content', 'data/sources', 'public/data', 'public/workers',
 )
-EXTENSIONS = {'.ts', '.tsx', '.js', '.mjs', '.cjs', '.py', '.json', '.md', '.css', '.html', '.sql', '.yml', '.yaml'}
+EXTENSIONS = {'.ts', '.tsx', '.js', '.mjs', '.cjs', '.py', '.json', '.md', '.css', '.html', '.sql', '.yml', '.yaml', '.png'}
 
 
 def source_files():

@@ -20,8 +20,8 @@ export default function LearnPage() {
       </div>
 
       <div className="cper-notice cper-notice-warn text-xs">
-        <strong>內容審查狀態說明（FR-AI-01 / FR-AI-02）：</strong>
-        本頁觀念摘要與 C++17 範例為離線原創學習草稿（<code>review_status: draft</code>），不含任何線上付費 AI API 呼叫，亦不轉載官方書籍或考題原文。
+        <strong>學習資源說明：</strong>
+        本頁觀念摘要與 C++17 範例為離線編寫之學習參考草稿（待人工複核），不呼叫線上付費 AI 服務，亦不轉載官方書籍或考題原文。
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

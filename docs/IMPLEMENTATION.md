@@ -1,4 +1,10 @@
-# CPER 實作與驗收紀錄（v0.3.0 — 2026-12-02）
+# CPER 實作與驗收紀錄
+
+## v0.4.0 Release Polish 現況（2026-12-10）
+- 公開部署網址：`https://cper.vercel.app`（GitHub：`https://github.com/LaNMwa/CPER`）。
+- 修正 Vercel Serverless 執行期 `server-data.ts` 題庫讀取方式（改為靜態 ES JSON `import`），所有動態題目、選集、歷屆試卷與 PDF 代理路由均正常運作。
+- 建立單一版本來源 `src/lib/version.ts`（`v0.4.0`），修復 TLE 後執行狀態文字殘留與模擬考重整初始閃爍，移除公開介面中的 `localhost` 檔案路徑、重複提交入口與內部需求代碼，並預設停用未獲官方授權之 UVa 代理登入。
+- 詳細部署與選用雲端同步步驟已移至 `docs/DEPLOYMENT.md`。
 
 ## v0.3.2 現況（2026-12-04）
 目前以完整 Node / Next.js 模式交付。既有題號 slug 與模擬考 query 路由保留；不宣稱純靜態部署具備後端 PDF、磁碟備份或 UVa 直連。

@@ -225,12 +225,17 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
         if (compileTimer) clearTimeout(compileTimer);
         compileTimer = setTimeout(() => {
           resetWorker();
+          onProgress?.({
+            phase: 'ready',
+            percent: 100,
+            message: '編譯逾時（已終止背景 Worker）',
+          });
           finish({
             status: 'TLE',
             stdout: '',
-            stderr: `編譯超過時間上限（${Math.round(limits.compileTimeoutMs / 1000)} 秒），已終止 Worker。`,
+            stderr: `編譯超過時間上限（${Math.round(ms / 1000)} 秒），已終止 Worker。`,
             compileOutput: '',
-            elapsedMs: limits.compileTimeoutMs,
+            elapsedMs: ms,
             provider: '@yowasp/clang',
             environment: 'Browser Web Worker (Terminated)',
           });
@@ -248,6 +253,11 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
             ? Math.round(performance.now() - runPhaseStartedAt)
             : limits.runTimeoutMs;
           resetWorker();
+          onProgress?.({
+            phase: 'ready',
+            percent: 100,
+            message: `執行逾時（超過 ${(limits.runTimeoutMs / 1000).toFixed(1)} 秒上限，已終止 Worker）`,
+          });
           finish({
             status: 'TLE',
             stdout: '',
@@ -263,6 +273,11 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
       const onAbort = () => {
         const elapsed = runPhaseStartedAt ? Math.round(performance.now() - runPhaseStartedAt) : 0;
         resetWorker();
+        onProgress?.({
+          phase: 'ready',
+          percent: 100,
+          message: '已取消執行',
+        });
         finish({
           status: 'CANCELLED',
           stdout: '',
@@ -295,7 +310,7 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
           onProgress?.(p);
           if (p.phase === 'downloading') {
             // Keep resetting compile timer while bytes are actively streaming on cold start
-            armCompileTimer(Math.max(limits.compileTimeoutMs, 45_000));
+            armCompileTimer(Math.max(limits.compileTimeoutMs, 60_000));
           } else if (p.phase === 'compiling') {
             armCompileTimer(limits.compileTimeoutMs);
           } else if (p.phase === 'running') {
@@ -311,7 +326,7 @@ export function createBrowserCppRunner(bundleUrl: string = DEFAULT_BUNDLE_URL): 
       w.addEventListener('error', onError);
       signal?.addEventListener('abort', onAbort, { once: true });
 
-      armCompileTimer(Math.max(limits.compileTimeoutMs, 45_000));
+      armCompileTimer(Math.max(limits.compileTimeoutMs, 60_000));
       w.postMessage({
         type: 'run',
         id: jobId,

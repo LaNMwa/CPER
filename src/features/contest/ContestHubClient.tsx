@@ -18,7 +18,7 @@ export function ContestHubClient({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { partition, startContest, notify } = useCper();
+  const { ready, partition, startContest, notify } = useCper();
 
   const preselectedExam = searchParams.get('exam') ?? '';
   const initialChoice = exams.some((e) => e.date === preselectedExam)
@@ -182,7 +182,7 @@ export function ContestHubClient({
           </div>
 
           <div className="cper-notice text-xs">
-            <strong>計分規則說明（FR-EXAM-02）：</strong>{' '}
+            <strong>模擬考計分規則說明：</strong>{' '}
             {partition.uvaLink ? (
               <span>
                 將鎖定目前連結之公開 UVa 帳號 <strong>{partition.uvaLink.username}</strong>（UID{' '}
@@ -199,6 +199,7 @@ export function ContestHubClient({
           <button
             type="button"
             data-testid="start-contest-btn"
+            disabled={!ready}
             onClick={handleStart}
             className="cper-btn cper-btn-primary px-5 py-2.5"
           >

@@ -848,8 +848,8 @@ export function ProblemWorkspaceClient({
           {content && !isContestActive ? (
             <div className="space-y-3">
               <div className="cper-notice cper-notice-warn text-xs">
-                <strong>中文快速導讀與自製驗證測資：</strong>
-                自製測資已通過 <code>clang++ -std=c++17</code> 獨立參考解交叉驗證；完整題敘請點上方「📄 原題 PDF 站內閱讀」。
+                <strong>中文導讀與練習測資說明：</strong>
+                以下中文題意重點與自編測資為練習輔助草稿（待人工複核，非官方考題原文）；完整英文題敘請點擊上方「📄 原題 PDF 站內閱讀」。
               </div>
 
               <div>
@@ -901,7 +901,7 @@ export function ProblemWorkspaceClient({
             </div>
           ) : (
             <div className="text-xs" style={{ color: 'var(--muted)' }}>
-              請點擊上方「📄 站內直接展開 UVa {problem.uva_number} 英文原題 PDF」直接閱讀完整題敘與官方範例測資，並於右側編輯器編譯測試及一鍵提交至 UVa。
+              請點擊上方「📄 站內直接展開 UVa {problem.uva_number} 英文原題 PDF」閱讀完整題敘與範例測資，於右側編輯器編譯測試後前往 UVa 官方提交頁送出評測。
             </div>
           )}
 
@@ -956,8 +956,7 @@ export function ProblemWorkspaceClient({
           {content ? (
             <>
               <div className="cper-notice cper-notice-warn text-xs">
-                <strong>待人工審查草稿（非正式題解）：</strong>{' '}
-                <code>review_status: {content.review_status}</code>。僅供思路核對參考。
+                <strong>待人工複核草稿（非官方正式題解）：</strong>以下思路與複雜度整理僅供練習後核對參考。
               </div>
               <h3 className="text-base font-bold m-0">解法思路</h3>
               <p className="m-0">{content.solution}</p>
@@ -1003,7 +1002,7 @@ export function ProblemWorkspaceClient({
             />
           )}
           <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            自動保存於本機 IndexedDB 與 <code>data/local/user_store.json</code>。
+            自動保存於此瀏覽器的本機儲存空間（IndexedDB），可隨時於個人設定頁匯出 JSON 備份。
           </p>
         </div>
       )}
@@ -1014,7 +1013,7 @@ export function ProblemWorkspaceClient({
     <div className="cper-card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono font-bold text-sm">C++ 編輯器 (WASM 測試 + UVa 直連提交)</span>
+          <span className="font-mono font-bold text-sm">C++17 編輯器 (Clang WebAssembly)</span>
           <span className="text-xs" style={{ color: 'var(--muted)' }}>
             支援標準 STL 與 <code>&lt;bits/stdc++.h&gt;</code>
           </span>
@@ -1100,8 +1099,8 @@ export function ProblemWorkspaceClient({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span style={{ color: 'var(--muted)' }}>
           {isContestMode
-            ? '模擬考獨立草稿 · 自動保存於本機（重新整理不遺失）'
-            : '已啟用本機自動寫入（IndexedDB + 本機檔案備份）'}
+            ? '模擬考獨立草稿 · 自動保存於此瀏覽器（重新整理不遺失）'
+            : '已啟用瀏覽器本機自動儲存（重新整理不遺失）'}
         </span>
 
         {!isContestMode && (
@@ -1297,17 +1296,21 @@ export function ProblemWorkspaceClient({
         </div>
       )}
 
-      {/* 2. Direct In-Site UVa Submission & Live Verdict Block */}
+      {/* 2. Official UVa Submission & Public Verdict Tracking Block */}
       <div className="pt-4 border-t space-y-3" style={{ borderColor: 'var(--line)' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold m-0">
-              2. 🚀 站內直接繳交至 UVa Online Judge
+              {uvaDirect.enabled
+                ? '2. UVa Online Judge 提交與判題追蹤'
+                : '2. 前往 UVa Online Judge 官方提交'}
             </h2>
             <p className="text-xs m-0 mt-0.5" style={{ color: 'var(--muted)' }}>
               {problem.mapping_status === 'exact'
-                ? `對應 UVa ${problem.uva_number}（problemid=${problem.uva_pid}）· 免開啟 UVa 網頁，直接在站內送出並即時顯示判題結果`
-                : '此題為 CPE 獨立變體題，無對應公開 UVa 題號'}
+                ? uvaDirect.enabled
+                  ? `對應 UVa ${problem.uva_number} · 實驗性直連模式已開啟`
+                  : `對應 UVa ${problem.uva_number} · 一鍵複製目前程式碼並開啟已預填題號的 UVa 官方提交頁（本站不索取 UVa 密碼）`
+                : '此題為 CPE 獨立變體題，無對應公開 UVa 題號，不計入 UVa 正式 AC'}
             </p>
           </div>
 
@@ -1343,7 +1346,7 @@ export function ProblemWorkspaceClient({
                 >
                   {directSubmitting
                     ? '正在送交至 UVa…'
-                    : `🚀 站內一鍵繳交至 UVa ${problem.uva_number}`}
+                    : `送交至 UVa ${problem.uva_number}`}
                 </button>
 
                 <button
@@ -1359,7 +1362,7 @@ export function ProblemWorkspaceClient({
                   onClick={() => void logoutDirectUva()}
                   className="cper-btn text-xs py-2 px-2.5"
                 >
-                  切換帳號
+                  登出
                 </button>
               </div>
             </div>
@@ -1370,7 +1373,7 @@ export function ProblemWorkspaceClient({
               style={{ borderColor: 'var(--line)', background: 'var(--bg-subtle)' }}
             >
               <div className="text-xs font-bold">
-                首次使用請先登入您的 UVa 帳號（登入一次即可在所有題目一鍵繳交，密碼絕不寫入檔案）：
+                登入 UVa 帳號（僅供受控實驗環境測試）：
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <input
@@ -1406,25 +1409,49 @@ export function ProblemWorkspaceClient({
                 </div>
               )}
             </form>
-          ) : problem.submit_url ? (
-            <div className="space-y-2">
+          ) : (
+            <div className="space-y-2.5">
               <div className="flex flex-wrap gap-2">
+                {problem.submit_url && (
+                  <button
+                    type="button"
+                    data-testid="official-uva-submit-btn"
+                    onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
+                    className="cper-btn cper-btn-primary text-sm px-4 py-2 font-extrabold"
+                  >
+                    📋 複製程式碼並開啟 UVa {problem.uva_number} 官方提交頁 ↗
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
-                  className="cper-btn cper-btn-primary text-sm px-4 py-2 font-extrabold"
+                  onClick={() =>
+                    void handleCopyAndOpenUva(
+                      'https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=25'
+                    )
+                  }
+                  className="cper-btn text-xs py-2 px-3"
                 >
-                  📋 一鍵複製程式碼並開啟 UVa {problem.uva_number} 專屬提交頁 ↗
+                  開啟 UVa Quick Submit ↗
                 </button>
               </div>
               <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-                {uvaDirect.reason ?? 'UVa 直連目前無法使用，請使用官方提交頁。'}
+                因 UVa Online Judge 未提供第三方網站 OAuth 授權提交 API，公開網站預設停用站內代登入提交，請透過上方官方入口貼上送出。
               </p>
             </div>
-          ) : null
-        ) : null}
+          )
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyAndOpenUva(problem.source_url)}
+              className="cper-btn text-xs"
+            >
+              複製程式碼並查看 CPE 官方場次考題頁 ↗
+            </button>
+          </div>
+        )}
 
-        {/* Live Verdict Box */}
+        {/* Live Verdict Box (when active) */}
         {liveSub && (
           <div
             data-testid="direct-uva-verdict-box"
@@ -1481,7 +1508,7 @@ export function ProblemWorkspaceClient({
         {!isContestActive && problemSavedSubs.length > 0 && (
           <div className="space-y-1.5 pt-1">
             <div className="text-xs font-bold" style={{ color: 'var(--muted)' }}>
-              此題近期 UVa 提交紀錄：
+              此題已同步之 UVa 公開紀錄：
             </div>
             {problemSavedSubs.map((s) => (
               <div
@@ -1513,57 +1540,35 @@ export function ProblemWorkspaceClient({
           </div>
         )}
 
-        {/* Secondary Manual Fallback Accordion */}
-        <details className="text-xs pt-1">
-          <summary className="cursor-pointer font-semibold" style={{ color: 'var(--muted)' }}>
-            備用方式：手動開啟 UVa 官方提交頁或以 Submission ID 查詢
-          </summary>
-          <div className="pt-2.5 space-y-2.5">
-            <div className="flex flex-wrap gap-2">
-              {problem.mapping_status === 'exact' && problem.submit_url ? (
-                <>
+        {/* Single Non-Duplicated Submission ID Public Tracker */}
+        {problem.mapping_status === 'exact' && !isContestActive && (
+          <details className="text-xs pt-1">
+            <summary className="cursor-pointer font-semibold" style={{ color: 'var(--muted)' }}>
+              已於 UVa 完成提交？以 Submission ID 查詢公開評測結果
+            </summary>
+            <div className="pt-2.5 space-y-2">
+              {uvaDirect.enabled && problem.submit_url && (
+                <div className="flex flex-wrap gap-2 pb-1">
                   <button
                     type="button"
                     onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
                     className="cper-btn text-xs"
                   >
-                    複製程式碼並開啟 UVa {problem.uva_number} 專屬提交頁 ↗
+                    複製程式碼並開啟 UVa {problem.uva_number} 官方提交頁 ↗
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleCopyAndOpenUva(
-                        'https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=25'
-                      )
-                    }
-                    className="cper-btn text-xs"
-                  >
-                    複製並開啟 UVa Quick Submit ↗
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void handleCopyAndOpenUva(problem.source_url)}
-                  className="cper-btn text-xs"
-                >
-                  複製程式碼並查看 CPE 官方頁面 ↗
-                </button>
+                </div>
               )}
-            </div>
-
-            {problem.mapping_status === 'exact' && !isContestActive && (
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="text"
                   inputMode="numeric"
                   maxLength={16}
                   aria-label="UVa Submission ID"
-                  placeholder="輸入 Submission ID 查詢"
+                  placeholder="輸入 Submission ID（例：31402773）"
                   value={sidInput}
                   onChange={(e) => setSidInput(e.target.value)}
                   disabled={trackingBusy}
-                  className="cper-input text-xs w-48"
+                  className="cper-input text-xs w-56"
                 />
                 <button
                   type="button"
@@ -1571,13 +1576,13 @@ export function ProblemWorkspaceClient({
                   onClick={() => void handleTrackSid()}
                   className="cper-btn text-xs"
                 >
-                  {trackingBusy ? '查詢中…' : '查詢該筆提交'}
+                  {trackingBusy ? '查詢中…' : '查詢公開評測'}
                 </button>
                 <span style={{ color: 'var(--muted)' }}>{trackingMessage}</span>
               </div>
-            )}
-          </div>
-        </details>
+            </div>
+          </details>
+        )}
       </div>
     </div>
   );
@@ -1704,8 +1709,8 @@ export function ProblemWorkspaceClient({
             {(
               [
                 ['problem', '題目與 PDF'],
-                ['code', 'C++ 程式'],
-                ['runner', '測試與繳交 UVa'],
+                ['code', 'C++17 程式'],
+                ['runner', '測資與提交'],
               ] as const
             ).map(([key, label]) => (
               <button

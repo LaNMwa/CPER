@@ -1,6 +1,32 @@
-# 測試與驗收紀錄（v0.3.2；2026-12-04 執行，12-05 整理）
+# 測試與驗收紀錄（v0.4.0 — 2026-12-10）
 
-## v0.3.2 本次驗證
+## v0.4.0 正式發布驗收結果（2026-12-10）
+
+- **測試環境**：macOS (arm64), Node `v22.4.1`, npm `10.8.1`, Python `3.13.2`, Next.js `16.4.6` (webpack), Playwright Chromium `1440×960` 桌面與 `360×780` 行動寬度。
+- **實際執行指令與結果**：
+  1. `npm run typecheck`（`tsc --noEmit`, `strict: true`）：**0 錯誤通過**。
+  2. `npm run test:unit`（`vitest run`，3 測試檔共 **25 / 25 項通過**，20.17 秒）：
+     - `tests/unit/domain.test.ts`（7 項）：題庫篩選排序、安全 Markdown XSS 消毒、輸出比對器、推薦引擎、模擬考時間窗評分。
+     - `tests/unit/runner.test.ts`（7 項）：真實 `@yowasp/clang` WASM C++17 編譯與執行（`iostream` EOF、`getline`、STL、64-bit、DP、`<bits/stdc++.h>` 虛擬標頭、CE 精確行號、64 KiB 輸出洪水攔截、128 MiB 記憶體上限與禁止開啟宿主檔案）。
+     - `tests/unit/direct-regression.test.ts`（11 項）：預設停用與明確環境變數覆寫、Cookie 加解密金鑰衍生、Origin/CSRF 驗證與精確 SID 回執解析。
+  3. `npm run test:legacy`：**Node 10 / 10 通過**（`tests/test_verdict.cjs`）＋ **Python 8 / 8 通過**（`tests/test_remote.py`）。
+  4. `npm run build`（`node scripts/prepare_vendor.mjs && next build --webpack`）：**20 / 20 靜態頁與全部動態路由建置成功**。
+  5. `npm run test:e2e`（`playwright test`，針對正式生產伺服器 `next start -p 3101 -H 127.0.0.1` 啟動真實 Chromium）：**4 / 4 端對端測試情境全數通過（46.5 秒）**，涵蓋：
+     - 首頁與題庫 `0` WASM 懶載入、`v0.4.0` 單一版本號一致性、URL 複合篩選狀態保留、出題次數展開與空搜尋重設。
+     - 解題工作區單一官方 UVa 提交入口（無重複按鈕、無密碼輸入框、無 `user_store.json` 或 `review_status` 開發字串）、Monaco Editor 編輯、真實 WASM C++17 編譯執行 `Sample Passed`、無窮迴圈 `while(1){}` 3 秒 `TLE` 硬體終止且進度文字正確清除、IndexedDB 跨重新整理保存程式碼／收藏／Markdown 筆記。
+     - 180 分鐘歷屆模擬考建立（含非同步掛載競爭防護）、賽中倒數計時與隱藏提示／題解、跨重新整理保留計時與結算、uHunt `502 Bad Gateway` 優雅降級保留既有紀錄、`360px` 手機寬度零水平捲軸溢位。
+     - 受控測試伺服器下的站內提交／輪詢回歸驗證，並自動輸出最新 `v0.4.0` 網站截圖至 `docs/images/{home,catalog,workspace}.png` 與 `tests/{home,catalog,workspace}.png`。
+  6. **公開網站真實瀏覽器驗收（`https://cper.vercel.app`）**：於修正前後皆以真實瀏覽器實際操作核對公開部署站各頁面、PDF 站內閱讀、深淺色切換、JSON 匯出匯入與零 Console Error。
+
+- **誠實揭露尚未驗收／受外部條件限制之項目**：
+  - **uHunt 公開 API 上游狀態**：當外部 `uhunt.onlinejudge.org` 處於 `502 Bad Gateway` 維護時，真實帳號線上同步需待上游恢復；本站已驗證 502 降級且不覆蓋既有資料。
+  - **跨裝置雲端同步（Supabase + GitHub OAuth）**：公開示範站未設定 Supabase 環境變數，預設運行於瀏覽器本機 IndexedDB + JSON 備份模式；自架部署者依 `docs/DEPLOYMENT.md` 填入自有專案環境變數後即可執行雙帳號 RLS 線上驗收（`scripts/verify_supabase_rls.mjs`）。
+  - **UVa 站內代理登入／直連提交（Gate `G6`）**：因 UVa 官方無 OAuth／委派 Token API 且未獲官方代理登入許可，預設全面停用，不蒐集使用者 UVa 密碼。
+  - **AI 輔助學習內容人工複核（Gate `G1`）**：19 題中文題意摘要與階段提示維持練習草稿定位，待人工逐題複核。
+
+---
+
+## v0.3.2 歷史驗證紀錄（2026-12-04 執行，12-05 整理）
 
 - `npm run typecheck`：通過。
 - `npm run test:unit`：25/25 通過，其中新增 11 項直連回歸測試；包含真實 WASM C++17 編譯與執行，不是以文字輸出模擬編譯。

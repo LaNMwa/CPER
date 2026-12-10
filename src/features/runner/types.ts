@@ -23,8 +23,8 @@ export const DEFAULT_RUNNER_LIMITS: RunnerLimits = {
   maxStdinBytes: 65_536, // 64 KiB
   maxStdoutBytes: 65_536, // 64 KiB
   maxStderrBytes: 65_536, // 64 KiB
-  compileTimeoutMs: 30_000, // 30 s
-  runTimeoutMs: 3_000, // 3 s
+  compileTimeoutMs: 60_000, // 60 s (covers cold LLVM WASM compilation + <bits/stdc++.h>)
+  runTimeoutMs: 3_000, // 3 s strict user binary execution cap
   maxMemoryBytes: 134_217_728, // 128 MiB
 };
 
