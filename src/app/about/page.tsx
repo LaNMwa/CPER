@@ -55,13 +55,16 @@ export default function AboutPage() {
       </section>
 
       <section className="cper-card space-y-3">
-        <h2 className="text-lg font-bold m-0">3. UVa 官方提交與公開紀錄同步邊界</h2>
+        <h2 className="text-lg font-bold m-0">3. UVa 站內直連提交與公開紀錄同步機制</h2>
         <ul className="list-disc pl-5 text-sm space-y-1.5">
           <li>
-            <strong>官方提交入口：</strong>經查核 UVa Online Judge 官網目前並未提供第三方網站 OAuth 授權或公開委派提交 API。為保護使用者帳號安全，公開網站預設停用站內代登入提交，不向使用者索取或儲存 UVa 密碼，統一提供「一鍵複製程式碼並開啟已預填題號之 UVa 官方提交頁」。
+            <strong>站內直連一鍵提交（使用者主動登入）：</strong>因 UVa Online Judge 目前未提供第三方 OAuth 委派 API，當使用者主動於站內登入個人 <code>onlinejudge.org</code> 帳號時，CPER 僅代為建立該使用者的 UVa 連線工作階段，並將連線 Cookie 以 <code>AES-256-GCM</code> 加密後獨立存放於使用者自身瀏覽器的 <code>HttpOnly; Secure; SameSite=Lax</code> Cookie（有效期 12 小時，可隨時登出清除），伺服器資料庫與檔案系統<strong>絕不留存任何明文密碼或跨使用者共用狀態</strong>。
           </li>
           <li>
-            <strong>公開紀錄查詢：</strong>透過第三方公開唯讀服務 uHunt API 查詢指定公開帳號之歷史評測結果與指定 Submission ID 狀態。當 uHunt 上游服務維護或暫時無法連線（如 HTTP 502）時，系統會完整保留既有紀錄並明確提示狀態，絕不產生模擬評測結果。
+            <strong>精確判題核對與成績分離：</strong>站內直連提交僅在取得當次官方回傳之精確 <code>Submission ID</code> 並核對 <code>My Submissions</code> 判題結果後，才將通過紀錄計入「UVa 正式 AC」；本機 WASM 測資通過（<code>Sample Passed</code>）與自我標記完成永遠與 UVa 正式 AC 分開統計，絕不猜測鄰近提交或產生模擬評測結果。
+          </li>
+          <li>
+            <strong>免密碼官方提交與公開查詢：</strong>不希望於站內登入 UVa 的使用者，可隨時點擊「複製程式碼並開啟預填題號之 UVa 官方提交頁」自行送出，並透過第三方公開唯讀服務 uHunt API 查詢紀錄（若遇 uHunt 上游維護如 HTTP 502，系統會完整保留既有紀錄，亦可改由站內直連直接向 UVa 同步已通過題目）。
           </li>
         </ul>
       </section>

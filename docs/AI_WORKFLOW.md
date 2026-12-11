@@ -1,5 +1,9 @@
 # AI 開發流程與實際執行紀錄
 
+## v0.4.1 恢復 UVa 站內直連一鍵提交與全站文案對齊（2026-12-11）
+- **需求校正**：使用者明確指出「站內直接提交至 UVa」為本專題解決跨網站繁瑣切換的核心功能，要求恢復此功能。
+- **修正與一致性保障**：恢復 `/api/uva/direct/*` 於具備 `CPER_SESSION_SECRET`（或本機環境）時預設啟用，同時更新首頁、解題工作區、個人設定頁、`/about`、`README.md` 與 `docs/DEPLOYMENT.md`，如實呈現 `AES-256-GCM` `HttpOnly` 加密 Cookie 無狀態隔離機制與單一無重複的官方備援按鈕，避免舊版 `/about` 宣稱停用而實際開啟的前後矛盾；重新通過全套單元測試、正式建置、Playwright E2E 與公開網站真實瀏覽器驗收。
+
 ## v0.4.0 期末專題正式公開版 Release Polish（2026-12-10）
 - **真實瀏覽器稽核（Audit Before Fix）**：先以真實瀏覽器逐頁檢查 `https://cper.vercel.app` 與 `https://github.com/LaNMwa/CPER`，確認版本號不一致（`v0.3.0` / `v0.3.2` / `v0.3.4`）、未配置 Supabase 時首頁與設定頁之雲端同步描述矛盾、UVa 直連預設狀態與 `/about` 規範矛盾、解題頁重複官方提交入口、公開站出現 `data/local/user_store.json` 與內部規格代碼，以及兩項互動小瑕疵（TLE 終止後狀態提示文字未更新、模擬考頁面重整時 IndexedDB 載入前短暫顯示找不到紀錄）。
 - **修正與介面統一**：

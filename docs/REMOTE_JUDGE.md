@@ -1,4 +1,8 @@
-# Remote Judge & UVa Submission Investigation (v0.4.0 — 2026-12-10)
+# Remote Judge & UVa Submission Investigation (v0.4.1 — 2026-12-11)
+
+## v0.4.1 站內直連恢復與安全邊界對齊（2026-12-11）
+- 依專案作者明確需求（站內一站式閱讀原題 PDF、測試 C++17 並直接送交至個人 UVa 帳號），自 `v0.4.1` 起當環境具備有效加密金鑰（本機自動產生 `.session_secret`、公開 HTTPS 部署設定 `CPER_SESSION_SECRET`）且未設定 `CPER_DISABLE_DIRECT_UVA=true` 時，預設啟用 `/api/uva/direct/*` 站內直連功能。
+- **無狀態多人隔離與零密碼留存**：使用者主動輸入帳號登入後，伺服端僅將取得的 UVa 工作階段 Cookie 以 `AES-256-GCM` 加密壓縮寫入使用者瀏覽器之 `HttpOnly; Secure; SameSite=Lax` Cookie（有效期 12 小時），伺服器不儲存任何明文密碼或共用工作階段；送交後僅憑當次官方回傳之精確 `Submission ID` 核對判題結果，絕不猜測鄰近提交，同時並存免密碼之官方預填題號提交頁入口。
 
 ## v0.4.0 發布預設與介面校正（2026-12-10）
 - 依 Gate `G6` 與憑證安全原則，`/api/uva/direct/*` 實驗性直連路由自 `v0.4.0` 起**預設全面停用**（僅當伺服端明確設定 `CPER_DISABLE_DIRECT_UVA=false` 且備妥 `CPER_SESSION_SECRET` 時才允許啟用）。

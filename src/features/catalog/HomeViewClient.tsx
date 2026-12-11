@@ -21,7 +21,7 @@ export function HomeViewClient({
   cpe49: CollectionRecord;
   recentExams: ExamRecord[];
 }) {
-  const { acProblemIds, partition, supabaseEnabled } = useCper();
+  const { acProblemIds, partition, supabaseEnabled, uvaDirect } = useCper();
 
   const cpe56Solved = cpe56.items.filter((i) => acProblemIds.has(i.problem_id)).length;
   const cpe49Solved = cpe49.items.filter((i) => acProblemIds.has(i.problem_id)).length;
@@ -40,9 +40,12 @@ export function HomeViewClient({
             完整歷屆考古題與瀏覽器 C++17 工作區，一站式備戰 CPE。
           </h1>
           <p className="text-base" style={{ color: 'var(--muted)' }}>
-            收錄 2010–2026 全部 {manifest.coverage.heldExamsTotal} 場歷屆試題索引、2027 新制官方 CPE56 必考題單與瀏覽器內隔離執行的 WebAssembly Clang C++17 編譯器。免安裝、零費用、開啟瀏覽器即可練習；
+            收錄 2010–2026 全部 {manifest.coverage.heldExamsTotal} 場歷屆試題索引、2027 新制官方 CPE56 必考題單、站內原題 PDF 閱讀與瀏覽器內隔離執行的 WebAssembly Clang C++17 編譯器
+            {uvaDirect.enabled
+              ? '，並支援登入個人 UVa 帳號於站內一鍵送交與即時判題追蹤。'
+              : '。'}
             {supabaseEnabled
-              ? '支援本機儲存與 GitHub 帳號跨裝置同步。'
+              ? '個人進度支援本機儲存與 GitHub 帳號跨裝置同步。'
               : '個人程式碼、筆記與紀錄獨立保存於此瀏覽器本機，並支援 JSON 備份匯出與匯入。'}
           </p>
           <div className="flex flex-wrap gap-3 pt-1">

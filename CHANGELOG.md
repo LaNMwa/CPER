@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.1 — 2026-12-11（恢復並對齊 UVa Online Judge 站內直連一鍵提交與即時判題）
+- **恢復站內直連 UVa 提交（`/api/uva/direct/[...action]`）**：依專案核心需求恢復預設啟用站內 UVa 登入、一鍵送交、即時判題與編譯錯誤輪詢，以及免 uHunt 直接向 `onlinejudge.org` 同步已通過題目（公開 HTTPS 部署於具備 `CPER_SESSION_SECRET` 時自動啟用，連線 Cookie 以 `AES-256-GCM` 加密保存於使用者自身瀏覽器 `HttpOnly; Secure; SameSite=Lax` Cookie，伺服器不留存密碼；亦保留 `CPER_DISABLE_DIRECT_UVA=true` 供自架者選用停用）。
+- **全站說明與介面無矛盾對齊（`HomeViewClient`, `ProblemWorkspaceClient`, `ProfileClient`, `about/page.tsx`, `README.md`）**：
+  - 解題工作區同時提供「登入個人 UVa 帳號站內一鍵送交」與單一無重複的「或複製程式碼開啟 UVa 官方提交頁」備援入口。
+  - 個人設定頁將「🚀 UVa Online Judge 站內直連登入」置於首張主卡片，並動態依 `uvaDirect.enabled` 調整所有頁面與關於頁說明，確保功能狀態、安全邊界與實際行為完全一致。
+  - 更新全站單一版本來源為 `v0.4.1`，並重新執行完整測試與更新真實網站截圖。
+
 ## v0.4.0 — 2026-12-10（期末專題正式公開版 Release Polish）
 - **版本統一（`src/lib/version.ts`）**：建立單一版本號來源（`v0.4.0`），統一 `package.json`、首頁標籤、全域頁尾與所有專案文件。
 - **介面狀態一致性與 G6 安全邊界對齊**：

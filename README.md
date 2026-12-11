@@ -4,7 +4,7 @@
 
 - **線上公開網站**：https://cper.vercel.app
 - **GitHub 儲存庫**：https://github.com/LaNMwa/CPER
-- **目前版本**：`v0.4.0`
+- **目前版本**：`v0.4.1`
 
 ---
 
@@ -16,7 +16,7 @@
 2. **本機 C++ 編譯環境門檻**：在實驗室公用電腦、平板或輕薄筆電上不一定預裝完整的 GCC／Clang 工具鏈，臨時測試範例輸入輸出相當不便。
 3. **新舊題單與特殊變體容易混淆**：自 2027 年起 CPE 改採新制 **CPE56（14 類 × 4 題）** 取代舊版 **一顆星選集（49 題）**，且歷屆試題中有少數場次考題與同號 UVa 公開題目名稱及內容不同，若直接以題號合併統計會造成紀錄失真。
 
-**CPER** 將歷屆場次索引、新舊官方選集、站內原題 PDF 閱讀、Monaco 程式碼編輯器、瀏覽器端 WebAssembly C++17 編譯執行、180 分鐘限時模擬考與個人複習筆記整合於單一介面，並以 **NT$0 零月費架構** 公開提供使用。
+**CPER** 將歷屆場次索引、新舊官方選集、站內原題 PDF 閱讀、Monaco 程式碼編輯器、瀏覽器端 WebAssembly C++17 編譯執行、**UVa Online Judge 站內一鍵送交與即時判題追蹤**、180 分鐘限時模擬考與個人複習筆記整合於單一介面，並以 **NT$0 零月費架構** 公開提供使用。
 
 ---
 
@@ -32,8 +32,8 @@
 
 ![CPER 題庫搜尋畫面](docs/images/catalog.png)
 
-### 分割式 C++17 解題工作區
-左側整合站內原題 PDF 閱讀器、離線中文導讀草稿、逐層階段提示與安全 Markdown 個人筆記；右側提供自託管 Monaco 編輯器、自訂 `stdin`／預期輸出逐字元比對與官方 UVa 預填題號提交入口。
+### 分割式 C++17 解題工作區與 UVa 站內一鍵繳交
+左側整合站內原題 PDF 閱讀器、離線中文導讀草稿、逐層階段提示與安全 Markdown 個人筆記；右側提供自託管 Monaco 編輯器、自訂 `stdin`／預期輸出逐字元比對，並支援**登入個人 UVa 帳號直接在站內一鍵送交、即時輪詢 Accepted／Wrong Answer／Compile Error 編譯錯誤訊息**（亦提供免密碼官方預填題號提交頁入口）。
 
 ![CPER 解題工作區畫面](docs/images/workspace.png)
 
@@ -93,21 +93,22 @@ flowchart TB
     WASI --> UI
   end
 
-  subgraph NextServer["Next.js 伺服端與靜態資料"]
+  subgraph NextServer["Next.js 伺服端與無狀態代理"]
     Catalog["版本化題庫與學習草稿 JSON<br/>64 場歷屆 · CPE56 · CPE49"]
     PdfProxy["/api/uva/pdf/[id]<br/>官方題目 PDF 內嵌快取代理"]
+    DirectProxy["/api/uva/direct/[...action]<br/>站內直連送交與即時判題（AES-256-GCM HttpOnly Cookie）"]
     UhuntProxy["/api/uva/public-sync & verdict<br/>公開紀錄唯讀查詢與退避保護"]
   end
 
   subgraph External["外部官方與公開服務"]
-    UVa["UVa Online Judge<br/>onlinejudge.org（原題 PDF 與官方提交頁）"]
+    UVa["UVa Online Judge<br/>onlinejudge.org（原題 PDF 與正式評測）"]
     CPE["CPE 官網<br/>cpe.mcu.edu.tw（歷屆題單來源）"]
     uHunt["uHunt Public API<br/>uhunt.onlinejudge.org（唯讀評測紀錄）"]
   end
 
   Catalog --> UI
   UI --> PdfProxy --> UVa
-  UI -->|一鍵複製並開啟預填題號提交頁| UVa
+  UI --> DirectProxy --> UVa
   UI --> UhuntProxy --> uHunt
   CPE -.->|離線匯入核對腳本| Catalog
 ```
@@ -143,7 +144,7 @@ CPER/
 │   │   ├── contest/         # 180 分鐘模擬考計時與時間窗結算
 │   │   ├── progress/        # IndexedDB 狀態管理、學習總覽與推薦演算法
 │   │   ├── runner/          # WASM C++17 編譯器介面、WASI 沙盒與輸出比對器
-│   │   ├── uva/             # uHunt 公開紀錄驗證與實驗性連線模組
+│   │   ├── uva/             # UVa 站內直連提交輪詢與 uHunt 公開紀錄驗證模組
 │   │   └── workspace/       # 分割式解題工作區與 Monaco 編輯器封裝
 │   └── lib/                 # IndexedDB 儲存層、安全 Markdown 渲染、路徑與單一版本號來源
 ├── supabase/migrations/     # 選用之 PostgreSQL 資料表與 RLS 遷移腳本
@@ -186,8 +187,8 @@ npm run test:e2e  # Playwright Chromium 端對端瀏覽器測試
 
 本專案如實區分已上線驗證功能與受外部條件限制之項目：
 
-- **UVa 站內直接代提交預設停用（Gate `G6`）**：經查核 UVa Online Judge 官網並未提供公開 OAuth 或第三方委派提交 API；為避免蒐集使用者 UVa 密碼並遵守安全規範，公開網站預設停用站內代登入提交，採用「一鍵複製程式碼並開啟預填題號之 UVa 官方提交頁」。
-- **uHunt 公開 API 上游狀態依賴**：公開評測紀錄查詢依賴第三方 `uhunt.onlinejudge.org` 服務；開發與驗收期間該上游服務曾多次回傳 `HTTP 502 Bad Gateway`。系統已實作錯誤保留與退避機制（故障時不覆寫既有紀錄、不偽造 AC），待上游恢復後即可同步公開紀錄。
+- **UVa 站內直連機制與安全邊界**：因 UVa Online Judge 官網未提供第三方 OAuth 授權 API，站內直連功能由使用者主動輸入個人 UVa 帳號登入後建立連線，並將工作階段 Cookie 以 `AES-256-GCM` 加密存放於使用者自身瀏覽器的 `HttpOnly; Secure; SameSite=Lax` Cookie（有效期 12 小時，伺服器不留存密碼或跨人共用狀態），且僅在取得當次官方精確 `Submission ID` 回執後才計入正式 AC。不希望於站內登入者亦可隨時改用預填題號之官方提交頁自行送出。
+- **uHunt 公開 API 上游狀態依賴**：免密碼公開紀錄查詢依賴第三方 `uhunt.onlinejudge.org` 服務；當上游發生 `HTTP 502 Bad Gateway` 維護時，系統會保留既有紀錄而不偽造 AC，使用者亦可透過站內 UVa 直連直接向 `onlinejudge.org` 同步歷來已通過題目。
 - **跨裝置雲端同步預設未於公開站開啟**：程式碼庫已包含完整的 Supabase GitHub OAuth 認證與 9 張 PostgreSQL RLS 資料表遷移腳本，但目前公開示範站（`cper.vercel.app`）採用免登入瀏覽器本機儲存模式（搭配 JSON 匯出／匯入），尚未執行線上雙帳號雲端同步開放。
 - **離線中文學習草稿涵蓋範圍**：目前共 19 道高頻代表題附有自編範例測資與中文導讀（皆標示為待人工複核草稿），其餘題目透過站內原題 PDF 閱讀器檢視官方題敘；未來可逐步擴充經人工審閱定稿之中文解析。
 - **瀏覽器 WASI 編譯環境差異**：WebAssembly WASI 標準庫目前不支援 C++ 例外處理（`-fno-exceptions`）與多執行緒，且本機執行時間僅供參考，正式結果仍以 UVa Online Judge 評判為準。

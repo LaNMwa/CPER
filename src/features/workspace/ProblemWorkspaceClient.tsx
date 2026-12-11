@@ -1302,14 +1302,14 @@ export function ProblemWorkspaceClient({
           <div>
             <h2 className="text-base font-bold m-0">
               {uvaDirect.enabled
-                ? '2. UVa Online Judge 提交與判題追蹤'
+                ? '2. UVa Online Judge 站內提交與即時判題'
                 : '2. 前往 UVa Online Judge 官方提交'}
             </h2>
             <p className="text-xs m-0 mt-0.5" style={{ color: 'var(--muted)' }}>
               {problem.mapping_status === 'exact'
                 ? uvaDirect.enabled
-                  ? `對應 UVa ${problem.uva_number} · 實驗性直連模式已開啟`
-                  : `對應 UVa ${problem.uva_number} · 一鍵複製目前程式碼並開啟已預填題號的 UVa 官方提交頁（本站不索取 UVa 密碼）`
+                  ? `對應 UVa ${problem.uva_number} · 登入個人 UVa 帳號即可在站內一鍵送交並即時查看 Accepted / Wrong Answer / Compile Error 結果`
+                  : `對應 UVa ${problem.uva_number} · 一鍵複製目前程式碼並開啟已預填題號的 UVa 官方提交頁`
                 : '此題為 CPE 獨立變體題，無對應公開 UVa 題號，不計入 UVa 正式 AC'}
             </p>
           </div>
@@ -1346,7 +1346,7 @@ export function ProblemWorkspaceClient({
                 >
                   {directSubmitting
                     ? '正在送交至 UVa…'
-                    : `送交至 UVa ${problem.uva_number}`}
+                    : `🚀 一鍵送交至 UVa ${problem.uva_number}`}
                 </button>
 
                 <button
@@ -1367,48 +1367,63 @@ export function ProblemWorkspaceClient({
               </div>
             </div>
           ) : uvaDirect.enabled ? (
-            <form
-              onSubmit={handleInlineUvaLogin}
-              className="rounded-lg border p-3 space-y-2.5"
-              style={{ borderColor: 'var(--line)', background: 'var(--bg-subtle)' }}
-            >
-              <div className="text-xs font-bold">
-                登入 UVa 帳號（僅供受控實驗環境測試）：
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  autoComplete="username"
-                  placeholder="UVa Username 帳號"
-                  value={uvaUserForm}
-                  onChange={(e) => setUvaUserForm(e.target.value)}
-                  disabled={uvaAuthBusy}
-                  className="cper-input text-xs w-44"
-                />
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="UVa Password 密碼"
-                  value={uvaPassForm}
-                  onChange={(e) => setUvaPassForm(e.target.value)}
-                  disabled={uvaAuthBusy}
-                  className="cper-input text-xs w-44"
-                />
-                <button
-                  type="submit"
-                  data-testid="inline-uva-login-btn"
-                  disabled={uvaAuthBusy}
-                  className="cper-btn cper-btn-primary text-xs py-1.5 px-3"
-                >
-                  {uvaAuthBusy ? '連線 UVa 中…' : '登入並啟用站內繳交'}
-                </button>
-              </div>
-              {uvaAuthFeedback && (
-                <div className="text-xs" style={{ color: 'var(--err-ink)' }}>
-                  {uvaAuthFeedback}
+            <div className="space-y-2.5">
+              <form
+                onSubmit={handleInlineUvaLogin}
+                className="rounded-lg border p-3 space-y-2.5"
+                style={{ borderColor: 'var(--line)', background: 'var(--bg-subtle)' }}
+              >
+                <div className="text-xs font-bold">
+                  登入個人 UVa Online Judge 帳號，於站內一鍵繳交並即時查看判題結果（連線狀態加密保存於您的瀏覽器 Cookie，伺服器不留存密碼）：
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    autoComplete="username"
+                    placeholder="UVa Username 帳號"
+                    value={uvaUserForm}
+                    onChange={(e) => setUvaUserForm(e.target.value)}
+                    disabled={uvaAuthBusy}
+                    className="cper-input text-xs w-44"
+                  />
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="UVa Password 密碼"
+                    value={uvaPassForm}
+                    onChange={(e) => setUvaPassForm(e.target.value)}
+                    disabled={uvaAuthBusy}
+                    className="cper-input text-xs w-44"
+                  />
+                  <button
+                    type="submit"
+                    data-testid="inline-uva-login-btn"
+                    disabled={uvaAuthBusy}
+                    className="cper-btn cper-btn-primary text-xs py-1.5 px-3"
+                  >
+                    {uvaAuthBusy ? '連線 UVa 中…' : '登入並啟用站內繳交'}
+                  </button>
+                </div>
+                {uvaAuthFeedback && (
+                  <div className="text-xs" style={{ color: 'var(--err-ink)' }}>
+                    {uvaAuthFeedback}
+                  </div>
+                )}
+              </form>
+
+              {problem.submit_url && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="official-uva-submit-btn"
+                    onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
+                    className="cper-btn text-xs py-1.5 px-3"
+                  >
+                    📋 或複製程式碼並開啟 UVa {problem.uva_number} 官方提交頁 ↗
+                  </button>
                 </div>
               )}
-            </form>
+            </div>
           ) : (
             <div className="space-y-2.5">
               <div className="flex flex-wrap gap-2">
@@ -1435,7 +1450,7 @@ export function ProblemWorkspaceClient({
                 </button>
               </div>
               <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-                因 UVa Online Judge 未提供第三方網站 OAuth 授權提交 API，公開網站預設停用站內代登入提交，請透過上方官方入口貼上送出。
+                一鍵複製目前編輯器程式碼並開啟已預填題號之 UVa 官方提交頁。
               </p>
             </div>
           )
@@ -1544,17 +1559,18 @@ export function ProblemWorkspaceClient({
         {problem.mapping_status === 'exact' && !isContestActive && (
           <details className="text-xs pt-1">
             <summary className="cursor-pointer font-semibold" style={{ color: 'var(--muted)' }}>
-              已於 UVa 完成提交？以 Submission ID 查詢公開評測結果
+              以 Submission ID 查詢指定評測結果
             </summary>
             <div className="pt-2.5 space-y-2">
-              {uvaDirect.enabled && problem.submit_url && (
+              {uvaDirect.connected && problem.submit_url && (
                 <div className="flex flex-wrap gap-2 pb-1">
                   <button
                     type="button"
+                    data-testid="official-uva-submit-btn"
                     onClick={() => void handleCopyAndOpenUva(problem.submit_url!)}
                     className="cper-btn text-xs"
                   >
-                    複製程式碼並開啟 UVa {problem.uva_number} 官方提交頁 ↗
+                    📋 改以複製程式碼開啟 UVa {problem.uva_number} 官方提交頁 ↗
                   </button>
                 </div>
               )}

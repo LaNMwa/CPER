@@ -1,4 +1,14 @@
-# 測試與驗收紀錄（v0.4.0 — 2026-12-10）
+# 測試與驗收紀錄（v0.4.1 — 2026-12-11）
+
+## v0.4.1 恢復站內直連提交後之完整回歸驗收（2026-12-11）
+- `npm run typecheck`：0 錯誤通過。
+- `npm run test:unit`：26 / 26 項 Vitest 單元測試通過（新增直連預設啟用與 `CPER_DISABLE_DIRECT_UVA=true` 停用覆寫驗證，以及真實 WASM C++17 編譯與 WASI 沙盒限制驗證）。
+- `npm run test:legacy`：Node 10 / 10 + Python 8 / 8 通過。
+- `npm run build`：20 / 20 靜態頁與所有動態路由正式建置通過。
+- `npm run test:e2e`：4 / 4 Playwright Chromium 端對端情境通過（涵蓋 `v0.4.1` 版本號一致性、解題頁站內 UVa 登入表單與單一無重複官方備援按鈕、真實 WASM C++17 執行與 TLE 終止、180 分鐘模擬考、以及站內一鍵送交 UVa 輪詢判題更新 `UVa AC` 狀態，並同步更新 `docs/images/*.png` 最新截圖）。
+- 公開網站 `https://cper.vercel.app` 真實瀏覽器驗收：確認 `v0.4.1` 上線後解題工作區與設定頁均正常顯示並可使用「UVa Online Judge 站內直連登入與一鍵繳交」，且與 `/about` 及全站說明完全一致、零 Console Error。
+
+---
 
 ## v0.4.0 正式發布驗收結果（2026-12-10）
 

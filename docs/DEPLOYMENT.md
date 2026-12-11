@@ -36,8 +36,8 @@ npm start
 本專案包含 [vercel.json](../vercel.json)，可直接連結 GitHub Repository 自動建置部署：
 
 1. 於 Vercel 匯入 GitHub 儲存庫，Framework Preset 選擇 **Next.js**。
-2. Build Command 維持 `npm run build`（預設不需設定額外環境變數即可部署公開本機儲存版）。
-3. 每次推送至 `main` 分支時，GitHub Actions（[.github/workflows/ci.yml](../.github/workflows/ci.yml)）會自動執行型別檢查、單元測試與建置驗證，Vercel 亦會同步更新線上版本。
+2. 於 Vercel 專案 **Settings → Environment Variables** 新增 `CPER_SESSION_SECRET`（至少 32 字元隨機字串，可用 `openssl rand -hex 32` 產生），即可啟用公開多人無狀態隔離的 **UVa Online Judge 站內直連登入與一鍵提交**（若未設定此變數，網站仍可正常部署並自動降級為跳轉官方提交頁模式）。
+3. Build Command 維持 `npm run build`。每次推送至 `main` 分支時，GitHub Actions（[.github/workflows/ci.yml](../.github/workflows/ci.yml)）會自動執行型別檢查、單元測試與建置驗證，Vercel 亦會同步更新線上版本。
 
 ---
 
@@ -54,8 +54,8 @@ npm start
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 空（未啟用） | 選用：Supabase 公開匿名／Publishable 金鑰 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 空（未啟用） | 選用（僅伺服端）：供會員自助刪除 `auth.users` 帳號路由使用 |
 | `CPER_REMOTE_JUDGE_MODE` | `disabled` | 舊版合成狀態機測試開關（僅 `demo_loopback` 於本機測試有效） |
-| `CPER_DISABLE_DIRECT_UVA` | `true` | 預設停用未獲官方授權之實驗性 UVa 表單直連（詳見 `REMOTE_JUDGE.md`） |
-| `CPER_SESSION_SECRET` | 空 | 僅於受控實驗環境開啟直連時使用之 32 字元以上加密金鑰 |
+| `CPER_SESSION_SECRET` | 本機自動產生 / 公開必填 | 用於 `AES-256-GCM` 加密瀏覽器 `HttpOnly` UVa 連線 Cookie 之 32 字元以上隨機金鑰（公開 HTTPS 部署設定後即啟用站內直連提交） |
+| `CPER_DISABLE_DIRECT_UVA` | 空（預設啟用） | 選用：設為 `true` 可強制停用站內 UVa 直連登入，僅保留官方跳轉提交入口 |
 | `NEXT_PUBLIC_BASE_PATH` | 空 | 子路徑部署前綴（如 GitHub Pages `/CPER`） |
 
 ---

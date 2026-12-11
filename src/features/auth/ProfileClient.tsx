@@ -128,10 +128,12 @@ export function ProfileClient({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          個人設定與資料管理
+          {uvaDirect.enabled ? 'UVa 站內直連與個人資料管理' : '個人設定與資料管理'}
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
-          管理此瀏覽器的學習資料備份、公開 UVa 帳號紀錄關聯，以及收藏與個人筆記清單。
+          {uvaDirect.enabled
+            ? '登入個人 UVa Online Judge 帳號即可在解題工作區站內一鍵送交、即時查看判題與同步紀錄；所有程式碼草稿、筆記與設定均獨立保存在您的瀏覽器中。'
+            : '管理此瀏覽器的學習資料備份、公開 UVa 帳號紀錄關聯，以及收藏與個人筆記清單。'}
         </p>
       </div>
 
@@ -180,7 +182,109 @@ export function ProfileClient({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* 1. Browser Local Storage & JSON Portability */}
+        {/* 1. Primary Feature (when enabled): In-Site UVa Direct Login & One-Click Submission */}
+        {uvaDirect.enabled && (
+          <section
+            className="cper-card space-y-3 border-2"
+            style={{ borderColor: uvaDirect.connected ? 'var(--ok-border)' : 'var(--accent)' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold m-0">🚀 UVa Online Judge 站內直連登入</h2>
+              <span className="cper-tag text-xs">
+                {uvaDirect.connected ? `✓ 已連線：${uvaDirect.username}` : '站內一鍵繳交'}
+              </span>
+            </div>
+            <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+              連線至個人 <code>onlinejudge.org</code> 帳號後，即可在同一個解題工作區完成「閱讀原題 PDF → 瀏覽器測試 C++17 → 站內一鍵送交至 UVa → 即時查看 Accepted / Wrong Answer / Compile Error 結果」，並可直接自 UVa 同步歷來已通過題目（不受 uHunt 服務狀態影響）。連線狀態以加密 HttpOnly Cookie 保存在您的瀏覽器中，本站伺服器不留存密碼。
+            </p>
+
+            {uvaDirect.connected ? (
+              <div className="space-y-2.5 pt-1">
+                <div className="cper-notice cper-notice-ok text-xs">
+                  目前直連帳號：<strong>{uvaDirect.username}</strong>
+                  {uvaDirect.uvaUid ? `（UID ${uvaDirect.uvaUid}）` : ''} · 已可在任一題目工作區站內一鍵送交
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={directBusy}
+                    onClick={async () => {
+                      setDirectBusy(true);
+                      setDirectFeedback('正在向 onlinejudge.org 同步歷來已通過題目…');
+                      const res = await syncDirectUva();
+                      setDirectFeedback(res.message);
+                      setDirectBusy(false);
+                    }}
+                    className="cper-btn cper-btn-primary text-xs"
+                  >
+                    {directBusy ? '同步中…' : '↻ 從 UVa 直接同步已解題目'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={directBusy}
+                    onClick={async () => {
+                      await logoutDirectUva();
+                      setDirectFeedback('已登出並清除此瀏覽器的 UVa 直連連線 Cookie。');
+                    }}
+                    className="cper-btn text-xs"
+                  >
+                    登出 UVa 直連
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleDirectLogin} className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    autoComplete="username"
+                    aria-label="UVa 直連帳號"
+                    placeholder="UVa Username 帳號"
+                    value={directUser}
+                    onChange={(e) => setDirectUser(e.target.value)}
+                    disabled={directBusy}
+                    className="cper-input text-xs flex-1 min-w-[150px]"
+                  />
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    aria-label="UVa 直連密碼"
+                    placeholder="UVa Password 密碼"
+                    value={directPass}
+                    onChange={(e) => setDirectPass(e.target.value)}
+                    disabled={directBusy}
+                    className="cper-input text-xs flex-1 min-w-[150px]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={directBusy}
+                    className="cper-btn cper-btn-primary text-xs"
+                  >
+                    {directBusy ? '連線 UVa 中…' : '登入 UVa 並啟用站內一鍵繳交'}
+                  </button>
+                  <a
+                    href="https://onlinejudge.org/index.php?option=com_comprofiler&task=registers"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold"
+                  >
+                    還沒有 UVa 帳號？前往官網免費註冊 ↗
+                  </a>
+                </div>
+              </form>
+            )}
+
+            {directFeedback && (
+              <p role="status" className="text-xs m-0" style={{ color: 'var(--muted)' }}>
+                {directFeedback}
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* 2. Browser Local Storage & JSON Portability */}
         <section className="cper-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold m-0">瀏覽器本機儲存與 JSON 備份</h2>
@@ -244,7 +348,9 @@ export function ProfileClient({
             <span className="cper-tag cper-tag-subtle text-xs">唯讀公開查詢 · 免密碼</span>
           </div>
           <p className="text-xs m-0" style={{ color: 'var(--muted)' }}>
-            輸入您的 UVa Online Judge 公開使用者名稱，即可透過 uHunt 公開唯讀服務同步歷來 AC 紀錄與模擬考時間窗成績（公開帳號關聯非身分驗證，本站不索取 UVa 密碼；若遇 uHunt 外部服務維護，既有紀錄與本機練習進度皆完整保留）。
+            輸入公開 UVa 使用者名稱，即可免密碼透過第三方公開唯讀服務 uHunt 同步歷史紀錄與模擬考時間窗成績（若遇 uHunt 外部服務維護如 HTTP 502，既有紀錄與本機練習進度皆完整保留
+            {uvaDirect.enabled ? '，您亦可使用「UVa 站內直連登入」直接自官網同步已通過題目' : ''}
+            ）。
           </p>
 
           <div className="flex flex-wrap gap-2">
@@ -407,68 +513,6 @@ export function ProfileClient({
           )}
         </section>
       </div>
-
-      {/* Optional experimental direct UVa panel — hidden on public site where uvaDirect.enabled is false */}
-      {uvaDirect.enabled && (
-        <section className="cper-card space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold m-0">實驗性 UVa 直連測試（僅供受控本機環境）</h2>
-            <span className="cper-tag cper-tag-subtle text-xs">
-              {uvaDirect.connected ? `已連線：${uvaDirect.username}` : '實驗模式'}
-            </span>
-          </div>
-          {uvaDirect.connected ? (
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={directBusy}
-                onClick={async () => {
-                  setDirectBusy(true);
-                  const res = await syncDirectUva();
-                  setDirectFeedback(res.message);
-                  setDirectBusy(false);
-                }}
-                className="cper-btn text-xs"
-              >
-                同步紀錄
-              </button>
-              <button
-                type="button"
-                disabled={directBusy}
-                onClick={() => void logoutDirectUva()}
-                className="cper-btn text-xs"
-              >
-                登出
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleDirectLogin} className="flex flex-wrap gap-2">
-              <input
-                type="text"
-                autoComplete="username"
-                placeholder="UVa Username"
-                value={directUser}
-                onChange={(e) => setDirectUser(e.target.value)}
-                disabled={directBusy}
-                className="cper-input text-xs w-44"
-              />
-              <input
-                type="password"
-                autoComplete="current-password"
-                placeholder="UVa Password"
-                value={directPass}
-                onChange={(e) => setDirectPass(e.target.value)}
-                disabled={directBusy}
-                className="cper-input text-xs w-44"
-              />
-              <button type="submit" disabled={directBusy} className="cper-btn text-xs">
-                登入
-              </button>
-            </form>
-          )}
-          {directFeedback && <p className="text-xs m-0">{directFeedback}</p>}
-        </section>
-      )}
     </div>
   );
 }

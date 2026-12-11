@@ -142,7 +142,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? `UVa：${uvaDirect.username}`
                 : user
                   ? `會員：${user.userName ?? '已登入'}`
-                  : '個人設定'}
+                  : uvaDirect.enabled
+                    ? 'UVa 帳號 / 設定'
+                    : '個人設定'}
             </Link>
           </div>
 

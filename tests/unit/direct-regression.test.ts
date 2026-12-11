@@ -79,6 +79,18 @@ describe('Stable session keys and route validation', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
+  it('enables direct UVa by default when CPER_SESSION_SECRET is set and supports explicit CPER_DISABLE_DIRECT_UVA=true opt-out', async () => {
+    vi.stubEnv('CPER_SESSION_SECRET', 'a'.repeat(64));
+    const reqEnabled = new NextRequest('https://cper.example/api/uva/direct/status', { headers: { host: 'cper.example' } });
+    const resEnabled = await GET(reqEnabled, { params: Promise.resolve({ action: ['status'] }) });
+    expect(await resEnabled.json()).toMatchObject({ enabled: true, connected: false });
+
+    vi.stubEnv('CPER_DISABLE_DIRECT_UVA', 'true');
+    const reqDisabled = new NextRequest('https://cper.example/api/uva/direct/status', { headers: { host: 'cper.example' } });
+    const resDisabled = await GET(reqDisabled, { params: Promise.resolve({ action: ['status'] }) });
+    expect(await resDisabled.json()).toMatchObject({ enabled: false, connected: false });
+  });
+
   it('returns a visible disabled status on public deployment without a secret', async () => {
     vi.stubEnv('CPER_SESSION_SECRET', '');
     vi.stubEnv('CPER_DISABLE_DIRECT_UVA', 'false');

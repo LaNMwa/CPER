@@ -13,8 +13,8 @@ test.describe('CPER Production Build E2E Verification (T02, T04, T05, T06, T07, 
 
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('完整歷屆考古題');
-    await expect(page.locator('main')).toContainText('v0.4.0');
-    await expect(page.locator('footer')).toContainText('CPER v0.4.0');
+    await expect(page.locator('main')).toContainText('v0.4.1');
+    await expect(page.locator('footer')).toContainText('CPER v0.4.1');
     await expect(page.locator('main')).not.toContainText('登入 GitHub 即可跨裝置同步');
     await page.screenshot({ path: 'tests/home.png', fullPage: true });
     await page.screenshot({ path: 'docs/images/home.png', fullPage: false });
@@ -51,9 +51,9 @@ test.describe('CPER Production Build E2E Verification (T02, T04, T05, T06, T07, 
     await page.goto('/problems/uva-100');
     await expect(page.locator('h1')).toContainText('UVa 100');
     await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 15_000 });
-    // Default public state: single official submit button, no duplicate submit buttons, no localhost file leak
+    // Default state: inline UVa direct login enabled + single non-duplicated official fallback button + no localhost file leak
     await expect(page.getByTestId('official-uva-submit-btn')).toHaveCount(1);
-    await expect(page.getByTestId('inline-uva-login-btn')).toHaveCount(0);
+    await expect(page.getByTestId('inline-uva-login-btn')).toHaveCount(1);
     await expect(page.locator('main')).not.toContainText('user_store.json');
     await expect(page.locator('main')).not.toContainText('review_status');
     await page.screenshot({ path: 'tests/workspace.png', fullPage: true });

@@ -42,9 +42,7 @@ function isHttpsRequest(req: NextRequest): boolean {
 }
 
 function isAllowedTransport(req: NextRequest): boolean {
-  // Disabled by default per Gate G6 (no official UVa third-party OAuth/delegated submission API).
-  // Must be explicitly opted in via CPER_DISABLE_DIRECT_UVA=false in controlled testing.
-  if (process.env.CPER_DISABLE_DIRECT_UVA !== 'false') return false;
+  if (process.env.CPER_DISABLE_DIRECT_UVA === 'true') return false;
   return isHttpsRequest(req) || isLoopback(req.headers.get('host'));
 }
 
