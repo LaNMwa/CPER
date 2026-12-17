@@ -9,6 +9,7 @@ import { createBrowserCppRunner, type BrowserCppRunner } from '@/features/runner
 import type { CompilerProgress, RunResult, SampleCheckResult } from '@/features/runner/types';
 import { getVerdictLabel, isValidSubmissionId } from '@/features/uva/uhunt';
 import { useCper } from '@/features/progress/CperProvider';
+import { reportTelemetryEvent } from '@/features/telemetry/client';
 import { renderSafeMarkdown } from '@/lib/markdown';
 import {
   STARTER_CPP17,
@@ -284,6 +285,11 @@ export function ProblemWorkspaceClient({
       } else {
         recordPracticeEvent(problem.id, passedSample ? 'sample_pass' : 'run');
       }
+
+      reportTelemetryEvent('wasm_run', problem.id);
+      if (passedSample) {
+        reportTelemetryEvent('sample_pass', problem.id);
+      }
     } finally {
       setIsRunning(false);
     }
@@ -444,6 +450,7 @@ export function ProblemWorkspaceClient({
 
           if (!isPending) {
             if (verdictId === 90) {
+              reportTelemetryEvent('uva_ac', problem.id);
               notify(`🎉 UVa ${problem.uva_number} Accepted!`);
             } else {
               notify(`UVa 判題結果：${verdictText}`);
@@ -563,6 +570,7 @@ export function ProblemWorkspaceClient({
         message: `已成功送達 UVa（Submission #${sid}），正在自動輪詢判題結果…`,
       });
       notify(`已送交 UVa #${sid}，等待判題中…`);
+      reportTelemetryEvent('uva_submit', problem.id);
 
       void pollSubmissionUntilFinal(sid, uid, uname);
     } catch (err) {

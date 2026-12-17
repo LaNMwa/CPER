@@ -139,12 +139,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3976,
+                      "duration": 1505,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T10:34:08.290Z",
+                      "startTime": "2026-12-17T13:36:48.532Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -173,12 +173,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 30538,
+                      "duration": 19422,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T10:34:12.888Z",
+                      "startTime": "2026-12-17T13:36:50.379Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -188,7 +188,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-abff24b702e22a97c83e",
               "file": "cper.spec.ts",
-              "line": 48,
+              "line": 50,
               "column": 3
             },
             {
@@ -207,12 +207,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2932,
+                      "duration": 1402,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T10:34:43.447Z",
+                      "startTime": "2026-12-17T13:37:09.811Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -222,7 +222,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-92bf65ec9359fd36aa93",
               "file": "cper.spec.ts",
-              "line": 142,
+              "line": 144,
               "column": 3
             },
             {
@@ -241,12 +241,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6066,
+                      "duration": 5131,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T10:34:46.391Z",
+                      "startTime": "2026-12-17T13:37:11.219Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -256,7 +256,7 @@
               ],
               "id": "a59caa7c9492a2a6a1a1-80da8741adc5f37c5e0d",
               "file": "cper.spec.ts",
-              "line": 194,
+              "line": 196,
               "column": 3
             }
           ]
@@ -266,8 +266,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-11T10:34:05.500Z",
-    "duration": 47037.826,
+    "startTime": "2026-12-17T13:36:37.850Z",
+    "duration": 38559.072,
     "expected": 4,
     "skipped": 0,
     "unexpected": 0,

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.2 — 2026-12-17（新增隱私保護之全站累計使用人數與協助解題實績統計）
+- **匿名去重全站統計（`supabase/migrations/0003_site_telemetry.sql`, `src/app/api/telemetry/route.ts`, `src/components/SiteImpactBanner.tsx`）**：
+  - 於 Supabase PostgreSQL 非公開私有 schema（`cper_telemetry`，啟用 RLS 與每分鐘頻率限制）建立全站統計與去重資料表，僅透過嚴格參數驗證之 RPC 累計：不重複使用人數、練習人次、瀏覽器 WASM C++17 編譯執行次數、協助完成題目數（同人同題去重，並嚴格分開列示「本機測資通過」與「站內 UVa 正式 AC」）及歷屆模擬考場次。
+  - 採用完全獨立、非阻塞（fire-and-forget + 2.5 秒逾時保護）架構，零更動既有 IndexedDB／Monaco／WASM／UVa 直連邏輯；本機 `localhost` 測試與自動化爬蟲／Headless 測試瀏覽器自動隔離，不灌水公開站真實使用數據。
+
 ## v0.4.1 — 2026-12-11（恢復並對齊 UVa Online Judge 站內直連一鍵提交與即時判題）
 - **恢復站內直連 UVa 提交（`/api/uva/direct/[...action]`）**：依專案核心需求恢復預設啟用站內 UVa 登入、一鍵送交、即時判題與編譯錯誤輪詢，以及免 uHunt 直接向 `onlinejudge.org` 同步已通過題目（公開 HTTPS 部署於具備 `CPER_SESSION_SECRET` 時自動啟用，連線 Cookie 以 `AES-256-GCM` 加密保存於使用者自身瀏覽器 `HttpOnly; Secure; SameSite=Lax` Cookie，伺服器不留存密碼；亦保留 `CPER_DISABLE_DIRECT_UVA=true` 供自架者選用停用）。
 - **全站說明與介面無矛盾對齊（`HomeViewClient`, `ProblemWorkspaceClient`, `ProfileClient`, `about/page.tsx`, `README.md`）**：

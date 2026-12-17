@@ -1,4 +1,14 @@
-# 測試與驗收紀錄（v0.4.1 — 2026-12-11）
+# 測試與驗收紀錄（v0.4.2 — 2026-12-17）
+
+## v0.4.2 全站匿名使用與解題統計回歸驗收（2026-12-17）
+- **Supabase PostgreSQL 遷移與安全檢查**：套用 `0003_site_telemetry.sql`，以交易回滾實測同人同題去重（`sample_pass` 與 `uva_ac` 分離統計且 `uniqueAssistedSolves` 不重複灌水），並通過 Supabase Security / Performance Advisors 檢查（`cper_telemetry` 私有 schema 直連表權限全數撤銷且開啟 RLS）。
+- `npm run typecheck`：0 錯誤通過。
+- `npm run test:unit`：28 / 28 項 Vitest 單元測試通過（新增 `tests/unit/telemetry.test.ts` 去重、跨站拒絕與停用降級測試，既有 WASM C++17、領域邏輯與 UVa 直連測試全數維持通過）。
+- `npm run test:legacy`：Node 10 / 10 + Python 8 / 8 通過。
+- `npm run build`：Next.js 生產建置通過。
+- `npm run test:e2e`：4 / 4 Playwright Chromium 端對端情境全數通過，驗證全站既有功能零受影響且首頁統計橫幅正常運作。
+
+---
 
 ## v0.4.1 恢復站內直連提交後之完整回歸驗收（2026-12-11）
 - `npm run typecheck`：0 錯誤通過。

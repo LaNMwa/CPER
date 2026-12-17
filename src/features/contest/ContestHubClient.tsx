@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ExamRecord, ProblemRecord } from '@/features/catalog/types';
 import { useCper } from '@/features/progress/CperProvider';
+import { reportTelemetryEvent } from '@/features/telemetry/client';
 import { contestSessionHref } from '@/lib/paths';
 
 export function ContestHubClient({
@@ -82,6 +83,7 @@ export function ContestHubClient({
       durationMinutes,
       catalogVersion,
     });
+    reportTelemetryEvent('contest_start');
     router.push(contestSessionHref(created.id));
   };
 

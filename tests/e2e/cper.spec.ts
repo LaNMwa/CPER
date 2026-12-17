@@ -13,8 +13,10 @@ test.describe('CPER Production Build E2E Verification (T02, T04, T05, T06, T07, 
 
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('完整歷屆考古題');
-    await expect(page.locator('main')).toContainText('v0.4.1');
-    await expect(page.locator('footer')).toContainText('CPER v0.4.1');
+    await expect(page.locator('main')).toContainText('v0.4.2');
+    await expect(page.locator('footer')).toContainText('CPER v0.4.2');
+    await expect(page.getByTestId('site-impact-banner')).toBeVisible();
+    await expect(page.getByTestId('stat-unique-visitors')).toContainText('1');
     await expect(page.locator('main')).not.toContainText('登入 GitHub 即可跨裝置同步');
     await page.screenshot({ path: 'tests/home.png', fullPage: true });
     await page.screenshot({ path: 'docs/images/home.png', fullPage: false });

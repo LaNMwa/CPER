@@ -1,6 +1,6 @@
 {
   "name": "cper",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "CPER — CPE Practice & Review (Next.js + Monaco + WASM Clang C++17 + Supabase)",
   "scripts": {

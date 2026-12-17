@@ -8,6 +8,7 @@ import type {
   ExamRecord,
 } from '@/features/catalog/types';
 import { useCper } from '@/features/progress/CperProvider';
+import { SiteImpactBanner } from '@/components/SiteImpactBanner';
 import { APP_VERSION_TAG } from '@/lib/version';
 
 export function HomeViewClient({
@@ -132,6 +133,9 @@ int main() {
           </div>
         </div>
       </section>
+
+      {/* Site-Wide Anonymous Usage & Solved-Problem Impact Metrics */}
+      <SiteImpactBanner />
 
       {/* Official Collections */}
       <section className="space-y-3">

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCper } from '@/features/progress/CperProvider';
+import { useSiteTelemetry } from '@/features/telemetry/client';
 import { APP_VERSION_TAG } from '@/lib/version';
 
 const NAV_ITEMS = [
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const siteStats = useSiteTelemetry();
   const {
     user,
     syncState,
@@ -231,8 +233,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="border-t py-4 px-4 text-center text-xs"
         style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
       >
-        CPER {APP_VERSION_TAG} · 公開非商業 CPE 練習平台 · NT$0 免費架構 ·{' '}
-        <Link href="/about">資料來源、授權與服務限制說明</Link>
+        CPER {APP_VERSION_TAG} · 公開非商業 CPE 練習平台 · NT$0 免費架構
+        {siteStats
+          ? ` · 全站累計 ${siteStats.uniqueVisitors.toLocaleString('en-US')} 人使用 / 協助解題 ${siteStats.uniqueAssistedSolves.toLocaleString('en-US')} 題次`
+          : ''}{' '}
+        · <Link href="/about">資料來源、授權與服務限制說明</Link>
       </footer>
 
       {toastMessage && (
